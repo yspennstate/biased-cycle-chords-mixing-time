@@ -2,6 +2,8 @@
 
 Yitzchak Shmalo, December 2026.
 
+DOI: https://doi.org/10.5281/zenodo.24848411
+
 Feng and Gerencser studied a biased random walk on the cycle Z_n with k added random edges. They showed that its mixing
 time is of order n^((k+2)/(k+1)): the upper bound holds off an exceptional event of small fixed probability, and the
 lower bound holds asymptotically almost surely. The paper determines the total-variation and the relative pointwise
