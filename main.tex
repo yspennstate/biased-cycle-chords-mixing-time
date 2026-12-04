@@ -1,0 +1,1112 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\Pp}{\mathbb P}
+\setlength{\emergencystretch}{2.5em}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\tv}{t_{\mathrm{TV}}}
+\newcommand{\ti}{t_{\infty}}
+\newcommand{\dist}[1]{\lVert #1\rVert}
+\DeclareMathOperator{\Bin}{Bin}
+
+\begin{document}
+
+\title[Mixing on a biased cycle with a fixed perturbation]{Edge lengths determine the mixing time of a biased cycle
+with a fixed perturbation}
+\author{Yitzchak Shmalo}
+\address{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering,
+The Hebrew University of Jerusalem, Jerusalem, Israel}
+\email{yitzchak.shmalo@mail.huji.ac.il}
+\date{December 2026}
+\subjclass[2020]{60J10, 11J13, 05C81}
+\keywords{mixing time, non-reversible Markov chain, cycle, added edges, Diophantine approximation}
+
+\begin{abstract}
+Feng and Gerencs\'er studied a biased random walk on the cycle $\Z_n$ with $k$ added random edges. They showed that
+its mixing time is of order $n^{(k+2)/(k+1)}$: the upper bound holds off an exceptional event of small fixed
+probability, and the lower bound holds asymptotically almost surely. We determine the total-variation and the
+relative pointwise mixing times, up to constant factors, for every placement of the edges. Both are of order
+$n/\lambda$, where $\lambda$ is the minimum over nonzero frequencies $h$ of $h^2/n+\sum_i\lVert hL_i/n\rVert^2$, the
+$L_i$ are the edge lengths and $\lVert\cdot\rVert$ is the distance to the nearest integer. This holds with or without
+backward steps and for any fixed doubly stochastic perturbation by a small directed graph. For random placements the
+probability that the mixing time exceeds $M n^{(k+2)/(k+1)}$ is of order $M^{-(k+1)/2}$, up to a fixed fraction of
+the quadratic scale. This settles the two points that Feng and Gerencs\'er leave open: the lower bound holds for every
+placement, also with backward steps, and exceptional events of non-vanishing probability are necessary. One random
+edge gives mean mixing time of order $n^{3/2}\log n$. We also give explicit placements that mix in time of order
+$n^{(k+2)/(k+1)}$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{The model of Feng and Gerencs\'er}
+Feng and Gerencs\'er~\cite{FG} study the following Markov chain~\cite[Section~1]{FG}. Fix an integer $k\ge1$ and
+numbers $p,q,a>0$ with $p+q+a\le1$ and $p>q$. Write $\Z_n=\Z/n\Z$ for the cycle with $n$ vertices. Choose $2k$
+vertices of the cycle, the \emph{hubs}, and a perfect matching of the hubs. The $k$ matched pairs are the \emph{added
+edges}. At every vertex the chain moves to $x+1$ with probability $p$ and to $x-1$ with probability $q$. At a hub it
+also crosses its added edge with probability $a$. It stays put with the remaining probability. The transition matrix
+$P$ is doubly stochastic, so the stationary law is the uniform law on $\Z_n$; the chain is not reversible. For
+$0<\delta<1$ let
+\[
+t_{\rm mix}(\delta)=\min\Bigl\{t\ge0:\ \max_{x\in\Z_n}\bigl\lVert P^t(x,\cdot)-\tfrac1n\bigr\rVert_{\rm TV}\le\delta\Bigr\},
+\]
+where $\lVert\mu-\nu\rVert_{\rm TV}=\frac12\sum_y|\mu(y)-\nu(y)|$. In~\cite{FG} the hubs are a uniformly random
+$2k$-tuple of vertices with a uniformly random perfect matching, and multiple edges may arise~\cite[Section~1]{FG}.
+We take the $2k$ hubs distinct. An added edge between two cycle neighbours is parallel to a cycle edge; our
+convention of keeping action labels (Section~\ref{sec:setting}) covers this case. A $2k$-tuple repeats a vertex with
+probability at most $\binom{2k}2/n$, so allowing repetitions would change the probabilities in
+Theorem~\ref{thm:random} below by at most an additive $O(1/n)$.
+
+Their main result is the following~\cite[Theorem~1]{FG}; they describe it as extending earlier work on a single
+added edge (reference~[9] in~\cite[Section~1]{FG}). \emph{Upper bound:} for every $\varepsilon>0$ there is
+$\gamma(\varepsilon)<\infty$ such that, for $n$ large enough and every $0<\delta<1/2$, with probability at least
+$1-\varepsilon$ over the added edges,
+$t_{\rm mix}(\delta)\le\gamma(\varepsilon)\,n^{(k+2)/(k+1)}\log(1/\delta)$. \emph{Lower bound:} there are
+$\gamma,\delta>0$ such that, asymptotically almost surely (a.a.s.) over the added edges, $t_{\rm mix}(\delta)\ge\gamma
+n^{(k+2)/(k+1)}$. Moreover no cutoff occurs. They remark that an a.a.s.\ upper bound follows at any rate
+$\omega(n)n^{(k+2)/(k+1)}$ with $\omega(n)\to\infty$, and that their simulations suggest that no fixed multiple of
+$n^{(k+2)/(k+1)}$ is an a.a.s.\ upper bound~\cite[Remark~2 and Section~5]{FG}.
+
+The two bounds hold off different exceptional events. The lower bound uses the event $B_1$ that all hubs are more than
+$\log^2n$ apart and the event $B_2$ that the walk never backtracks a distance $\log^2n$ before time $n^2$~\cite[Lemma~4]{FG}.
+The upper bound holds off an event of probability $\varepsilon$ that does not vanish as $n\to\infty$. In their final
+section~\cite[Section~6]{FG} the authors note that for $q=0$ the lower bound holds for all choices of the added edges.
+(For $q=0$ the walk never steps backwards, so the no-backtracking event $B_2$ holds automatically; their text names
+the hub-gap event $B_1$ at this point.) They point out two directions, which we state
+as questions.
+\begin{enumerate}
+\item[(Q1)] A lower bound for \emph{every} placement when $q>0$. In their words, ``to get a similar global lower bound
+for $q>0$, non-trivial backtracking events would have to be handled, which is shifting to the more complex setup
+of adding small graphs rather than edges to the cycle''~\cite[Section~6]{FG}. This remark motivates the general
+setting of Section~\ref{sec:setting}.
+\item[(Q2)] Whether exceptional events are needed for the upper bound: ``it would be great to see a range of examples
+or a matching lower bound which confirm the need of exceptional events (of non-vanishing probability)''. They expect
+edge lengths near fractions of $n$ with small denominator to give such examples, ``likely leading to Diophantine
+elaborations''~\cite[Section~6]{FG}; compare their Figure~8~\cite[Section~5]{FG}.
+\end{enumerate}
+
+We answer both questions. We do this by computing the mixing time, up to constant factors, for each placement
+separately. The answer is a minimum over integer frequencies. It makes the expected Diophantine dependence explicit.
+
+\subsection{The general setting}\label{sec:setting}
+We work with a fixed finite perturbation that need not be a matching. Fix numbers $p>q\ge0$. Fix a finite set $V$ of
+\emph{marked labels} with $m=|V|\ge2$ elements, and numbers $b_{ij}\ge0$ for $i\ne j$ in $V$. Write
+$b_i=\sum_{j\ne i}b_{ij}$ for the outgoing sum at $i$. We assume:
+\begin{itemize}
+\item \emph{balance:} $\sum_{j\ne i}b_{ji}=b_i$ for every $i\in V$;
+\item \emph{admissibility:} $p+q+b_i\le1$ for every $i\in V$;
+\item \emph{nontriviality:} $b_{ij}>0$ for at least one pair $i\ne j$.
+\end{itemize}
+A \emph{placement} is an injective map $\sigma:V\to\Z_n$. The chain $X_0,X_1,\dots$ on $\Z_n$ uses the following
+\emph{actions}. At every site $x$ the \emph{ordinary actions} move to $x+1$ with probability $p$ and to $x-1$ with
+probability $q$. At a site $x=\sigma(i)$ the \emph{extra action} $(i,j)$ moves to $\sigma(j)$ with probability
+$b_{ij}$, for each $j\ne i$. The chain holds with the remaining probability, which is $1-p-q$ at unmarked sites and
+$1-p-q-b_i$ at $\sigma(i)$. The transition matrix $P=P_\sigma$ is the sum of the action probabilities. We keep the
+action labels: an extra action that joins two cycle neighbours is distinct from the ordinary action between them.
+Section~\ref{sec:prelim} shows that $P$ is doubly stochastic. All constants below may depend on $p$, $q$ and the
+numbers $b_{ij}$, but never on $n$ or on the placement.
+
+Feng and Gerencs\'er's chain is the case $V=\{1,\dots,2k\}$, $b_{2i-1,2i}=b_{2i,2i-1}=a$ for $1\le i\le k$, all other
+$b_{ij}=0$, and $q>0$. Our results also allow $q=0$.
+
+\subsection{The arithmetic minimum}
+Let $\Gamma$ be the undirected graph on $V$ with an edge $\{i,j\}$ whenever $b_{ij}+b_{ji}>0$. Fix a spanning forest
+$\mathcal F$ of $\Gamma$. Let $r\ge1$ be its number of edges; $r=m$ minus the number of components of $\Gamma$. Orient
+each edge $e$ of $\mathcal F$ as $e=(e^-,e^+)$ so that $b_{e^-e^+}>0$. For a placement $\sigma$, the
+\emph{displacement} of $e$ is $L_e=\sigma(e^+)-\sigma(e^-)\in\Z_n$. For a real number $x$ let $\dist x=\min_{j\in\Z}
+|x-j|$. For an integer $h$ let $|h|_n=\min_{j\in\Z}|h-jn|$. Since $hL_e/n$ is well defined modulo one, we may define
+\begin{equation}\label{eq:R}
+R(h)^2=\frac{|h|_n^2}{n}+\sum_{e\in\mathcal F}\Bigl\lVert\frac{hL_e}{n}\Bigr\rVert^2,\qquad
+\lambda=\lambda_\sigma=\min_{h\in\Z,\ h\not\equiv0\ (\mathrm{mod}\ n)}R(h)^2 .
+\end{equation}
+Both depend on $h$ only modulo $n$. Constants below may also depend on the choice of $\mathcal F$ and its
+orientation; since $\Gamma$ has finitely many spanning forests and orientations, they can be taken independent of
+that choice, and by Lemma~\ref{lem:forest} the order of $\lambda$ does not depend on it either. Let $d=r+1$. For Feng and Gerencs\'er's chain $\mathcal F$ consists of the $k$
+added edges, $r=k$, and the $L_e$ are the signed edge lengths.
+
+For the chain $P$ let
+\[
+d_{\rm TV}(t)=\max_{x}\bigl\lVert P^t(x,\cdot)-\tfrac1n\bigr\rVert_{\rm TV},\qquad
+e_\infty(t)=\max_{x,y}\bigl|nP^t(x,y)-1\bigr|,
+\]
+and let $\tv=\min\{t\ge0:d_{\rm TV}(t)\le1/4\}$ and $\ti=\min\{t\ge0:e_\infty(t)\le1/4\}$. Thus $\tv=t_{\rm
+mix}(1/4)$, and $\ti$ is the mixing time in relative pointwise distance.
+
+\subsection{Main results}
+
+\begin{theorem}\label{thm:main}
+Assume the setting of Section~\ref{sec:setting}. There are constants $0<c\le C$ and $n_0$ such that for every
+$n\ge n_0$ and every placement $\sigma$,
+\begin{equation}\label{eq:main}
+c\,\frac n\lambda\ \le\ \tv\ \le\ \ti\ \le\ C\,\frac n\lambda .
+\end{equation}
+Moreover $1/n\le\lambda\le(1+4r)n^{-1/d}$ for $n\ge n_0$, so every placement has $c'n^{1+1/d}\le\tv\le\ti\le Cn^2$ with $c'=c/(1+4r)$.
+\end{theorem}
+
+The placement enters only through the displacements of a spanning forest. The positions of different components of
+$\Gamma$ relative to each other do not matter, beyond injectivity. A different spanning forest or orientation changes
+$\lambda$ by at most a constant factor (Lemma~\ref{lem:forest}). The lower bound in~\eqref{eq:main} also holds at every
+tolerance below $1/2$ (Remark~\ref{rem:tol}).
+
+For the random model let $\sigma$ be a uniformly random injection of $V$ into $\Z_n$. Put
+\[
+\alpha=1+\frac1d=\frac{r+2}{r+1},\qquad D=\frac d2=\frac{r+1}2 .
+\]
+
+\begin{theorem}\label{thm:random}
+Assume the setting of Section~\ref{sec:setting}, let $\sigma$ be a uniform random injection, and let $T$ be either
+$\tv$ or $\ti$. There are constants $c,C,c_0>0$ and $n_0$ such that for $n\ge n_0$:
+\begin{enumerate}
+\item for every real $M$ with $1\le M\le c_0n^{2-\alpha}$,
+\begin{equation}\label{eq:tail}
+c\,M^{-D}\ \le\ \Pp\bigl(T>Mn^{\alpha}\bigr)\ \le\ C\,M^{-D};
+\end{equation}
+the upper bound holds for every real $M>0$;
+\item every placement has $c\,n^\alpha\le T\le Cn^2$.
+\end{enumerate}
+For every fixed $s>0$ there are $0<c_s\le C_s$ such that for $n\ge n_0$,
+\begin{equation}\label{eq:moments}
+c_s\,\Phi_s(n)\le\E\,T^s\le C_s\,\Phi_s(n),\qquad
+\Phi_s(n)=\begin{cases}
+n^{\alpha s},&s<D,\\
+n^{\alpha s}\log n,&s=D,\\
+n^{2s-r/2},&s>D.
+\end{cases}
+\end{equation}
+\end{theorem}
+
+The mean ($s=1$) is of order $n^\alpha$ when $r\ge2$. For $r=1$ we have $D=1$, and rare slow placements raise the mean
+by a logarithm above the scale of a fixed quantile. A connected graph $\Gamma$ on $m$ labels has $r=m-1$, whether it
+is a path, a tree, a clique or a one-way cycle.
+
+For Feng and Gerencs\'er's chain we obtain the following.
+
+\begin{corollary}\label{cor:FG}
+Let $k\ge1$, $p>q\ge0$, $a>0$ and $p+q+a\le1$. Consider $k$ added edges on $2k$ distinct hubs, and let
+$\alpha=(k+2)/(k+1)$. There are constants $c,C,c_0>0$ and $n_0$ such that for $n\ge n_0$:
+\begin{enumerate}
+\item every placement has $c\,n^\alpha\le\tv\le\ti\le Cn^2$;
+\item if the hubs and matching are uniformly random, then $cM^{-(k+1)/2}\le\Pp(\tv>Mn^\alpha)\le CM^{-(k+1)/2}$ for
+$1\le M\le c_0n^{2-\alpha}$; in particular, for each fixed $M\ge1$ the probability that $\tv>Mn^\alpha$ stays above
+$cM^{-(k+1)/2}$ as $n\to\infty$;
+\item for uniformly random edges, $\E\,\tv$ is of order $n^{3/2}\log n$ if $k=1$ and of order $n^\alpha$ if $k\ge2$;
+\item for uniformly random edges and $0<\varepsilon<1$, let $\gamma^*(\varepsilon)$ be the infimum of the numbers
+$\gamma$ with the property in~\cite[Theorem~1]{FG}: for all large $n$ and every $0<\delta<1/2$,
+$\Pp\bigl(t_{\rm mix}(\delta)\le\gamma n^\alpha\log(1/\delta)\bigr)\ge1-\varepsilon$. Then
+$\gamma^*(\varepsilon)\le3(C/\varepsilon)^{2/(k+1)}$ for every $0<\varepsilon<1$, and
+$\gamma^*(\varepsilon)\ge(c/\varepsilon)^{2/(k+1)}/\log4$ for $0<\varepsilon<c$. More precisely, with probability
+at least $1-\varepsilon$, $t_{\rm mix}(\delta)\le3(C/\varepsilon)^{2/(k+1)}n^\alpha\log(1/\delta)$ holds for every
+$0<\delta<1/2$ simultaneously.
+\end{enumerate}
+Parts~(1)--(3) also hold for $\ti$.
+\end{corollary}
+
+Part~(1) answers (Q1), for $q>0$ and $q=0$ alike. Part~(2) answers (Q2): exceptional events of non-vanishing
+probability are needed at every fixed multiple of $n^\alpha$. Part~(4) shows that the optimal constant $\gamma(\varepsilon)$
+in~\cite[Theorem~1]{FG} is of order $\varepsilon^{-2/(k+1)}$ as $\varepsilon\to0$.
+
+The fastest order $n^\alpha$ is attained by explicit placements at every large $n$. Let
+$\kappa=\lfloor n^{1/(2d)}\rfloor$ and number the forest edges $e_1,\dots,e_r$.
+
+\begin{proposition}\label{prop:explicit}
+For $n\ge n_0$ there is a placement with $L_{e_i}=\lfloor n/\kappa^i\rfloor$ for $1\le i\le r$, constructed in
+Section~\ref{sec:explicit}. Every placement with these displacements has $\lambda\ge4^{-r}n^{-1/d}$, hence $\tv\le\ti\le
+C\,n^{\alpha}$. For Feng and Gerencs\'er's chain one such placement joins $i$ and $i+\lfloor n/\kappa^i\rfloor$ for
+$1\le i\le k$, with $\kappa=\lfloor n^{1/(2k+2)}\rfloor$.
+\end{proposition}
+
+At the other extreme, Theorem~\ref{thm:main} identifies the slow placements.
+
+\begin{corollary}\label{cor:slow}
+Let $A_1\ge1$ and $A_2\ge0$. If some integer $h$ with $1\le|h|_n\le A_1$ has $\lVert hL_e/n\rVert\le A_2/\sqrt n$ for
+every $e\in\mathcal F$, then $\tv\ge c\,n^2/(A_1^2+rA_2^2)$ for $n\ge n_0$. In particular, if every $|L_e|_n\le
+A_2\sqrt n$, or if $n$ is even and every $L_e\equiv n/2$, then $\tv$ and $\ti$ are of order $n^2$.
+\end{corollary}
+
+\subsection{What is new}
+The model and both questions are due to Feng and Gerencs\'er~\cite{FG}. We compare our results with~\cite{FG} only; the
+case $k=1$ was studied earlier in the single-edge work cited as reference~[9] in~\cite[Section~1]{FG}.
+Theorem~\ref{thm:main} is a
+placement-by-placement formula. It gives the lower bound for every placement with $q>0$, which is (Q1), and an upper
+bound that holds for every placement. Theorem~\ref{thm:random} gives the order of the tail at every multiple $M$ up to
+$c_0n^{2-\alpha}$, which answers (Q2), and the order of every moment. In particular one random edge has mean mixing
+time of order $n^{3/2}\log n$. Proposition~\ref{prop:explicit} gives explicit fast placements. The results cover $q=0$
+and every fixed balanced directed perturbation, not only matchings. We do not address cutoff, leading constants, or
+perturbations whose size grows with $n$.
+
+\subsection{Ideas of the proofs}
+For the lower bound we follow the character $x\mapsto e^{2\pi ihx/n}$ along the path. Its phase changes by $h/n$ on
+an ordinary step and by $h(\sigma(j)-\sigma(i))/n$ on an extra action $(i,j)$. We write the second change through a
+potential on $V$ whose increments are the nearest representatives of $hL_e/n$. Backtracking needs no special
+treatment: the phase identity is exact for every path. A forward and a backward martingale control the sum of the
+potential increments, so its variance is at most a constant times $tR(h)^2/n$. Hence the chain has not mixed while
+$t\,R(h)^2/n$ is small.
+
+For the upper bound we show that the block $Q=P^{\lfloor3n/(p-q)\rfloor}$ dominates a constant multiple of a
+translation-invariant kernel $K$. The kernel adds a uniform offset in $[-\sqrt n,\sqrt n]$ and, with probability
+$1/2$, one forest displacement. The proof builds explicit paths: the walk travels three times around the cycle and
+uses the chosen extra action once. A local limit bound for the binomial distribution fixes the arrival time
+exactly. The Fourier multiplier of $K$ has deficit at least a constant times $\min(1,R(h)^2)$. This gives an
+$\ell^2$ energy inequality for $Q$ and for its transpose, without eigenvalues of the non-normal matrix $P$. A count
+of the frequencies with $R(h)\le u$, run over dyadic scales of $u$, avoids a logarithmic loss.
+
+For random placements the forest displacements are independent and uniform. A slow placement is a simultaneous
+Diophantine resonance: some $h$ has every $\lVert hL_e/n\rVert$ small. A union bound gives the upper tail. A second
+moment bound over denominators gives the lower tail when $r\ge2$, and a Farey-fraction argument gives it when $r=1$.
+
+Section~\ref{sec:prelim} collects facts about the chain and the minimum $\lambda$. Section~\ref{sec:lower} proves the
+lower bound of Theorem~\ref{thm:main}. Section~\ref{sec:block} proves the comparison $Q\ge cK$, and
+Section~\ref{sec:upper} proves the upper bound. Section~\ref{sec:random} proves Theorem~\ref{thm:random} and
+Section~\ref{sec:explicit} proves the remaining statements. The symbols are listed in Appendix~\ref{app:symbols}.
+
+\section{Preliminaries}\label{sec:prelim}
+
+\subsection{The chain}
+Write $v=p-q>0$ for the drift and $\rho=p+q$. By nontriviality some $i$ has $b_i>0$, so admissibility gives $\rho<1$.
+Also $p>0$.
+
+\begin{lemma}\label{lem:ds}
+$P$ is doubly stochastic. Hence the uniform law on $\Z_n$ is stationary.
+\end{lemma}
+
+\begin{proof}
+Row sums are one by construction. Fix $y\in\Z_n$ with $n\ge3$. The ordinary actions bring mass $p$ from $y-1$ and $q$
+from $y+1$. The holding at $y$ contributes $1-p-q$ if $y$ is unmarked and $1-p-q-b_i$ if $y=\sigma(i)$. The extra
+actions into $\sigma(i)$ bring $\sum_{j\ne i}b_{ji}=b_i$ by balance. So every column sum is one.
+\end{proof}
+
+We realise the chain together with its actions. Let $A_s$ be the action used at step $s$, and let $\mathcal
+P_s$ be the $\sigma$-field generated by $X_0,A_1,X_1,\dots,A_s,X_s$. The pair process is Markov: given $X_{s-1}=x$, the action $A_s$ has the law
+described above, independently of the past. We say the chain \emph{starts in stationarity} if $X_0$ is uniform.
+
+\subsection{The forest and the minimum}
+The forest $\mathcal F$ has the same components as $\Gamma$. Every extra action $(i,j)$ with $b_{ij}>0$ joins two
+labels of one component.
+
+\begin{lemma}\label{lem:forest}
+Let $\mathcal F'$ be another spanning forest of $\Gamma$ with any orientation, and let $R'$ be defined
+by~\eqref{eq:R} with $\mathcal F'$. Then $R'(h)^2\le(m-1)^2R(h)^2$ for every $h$, and the same with $R,R'$ exchanged.
+\end{lemma}
+
+\begin{proof}
+Let $e'=(i,j)$ be an edge of $\mathcal F'$. The labels $i,j$ lie in one component, so $\mathcal F$ has a path from
+$i$ to $j$ with at most $m-1$ edges. Then $\sigma(j)-\sigma(i)$ is the sum of the displacements $\pm L_e$ of the
+edges $e$ of this path, with sign $+$ when the path traverses $e$ from $e^-$ to $e^+$. Since $\lVert\cdot\rVert$ is
+subadditive and even, $\lVert hL_{e'}/n\rVert$ is at most the sum of $\lVert hL_e/n\rVert$ over the edges of the
+path, and by Cauchy--Schwarz its square is at most
+$(m-1)\sum_{e\in\mathcal F}\lVert hL_e/n\rVert^2$. Summing over the at most $m-1$ edges of $\mathcal F'$, and
+using $(m-1)^2\ge1$ for the term $|h|_n^2/n$, gives the claim.
+\end{proof}
+
+\begin{lemma}\label{lem:lambda}
+For every placement, $\lambda\ge1/n$. Let $\kappa=\lfloor n^{1/(2d)}\rfloor$. If $\kappa^r<n/2$ (which holds for
+large $n$), then $\lambda\le(1+4r)n^{-1/d}$.
+\end{lemma}
+
+\begin{proof}
+If $h\not\equiv0$ then $|h|_n\ge1$, so $R(h)^2\ge1/n$. For the upper bound consider the $\kappa^r+1$ integers
+$h=0,1,\dots,\kappa^r$ and the points $(\{hL_e/n\})_{e\in\mathcal F}\in[0,1)^r$, where $\{x\}$ is the fractional
+part. Cut $[0,1)^r$ into $\kappa^r$ boxes $\prod_e[a_e/\kappa,(a_e+1)/\kappa)$. Two of the points, for $h_1<h_2$, lie
+in one box. Put $h'=h_2-h_1$. Then $1\le h'\le\kappa^r<n/2$, so $h'\not\equiv0$ and $|h'|_n=h'$. For each $e$,
+$h'L_e/n$ differs from $\{h_2L_e/n\}-\{h_1L_e/n\}$ by an integer, and that difference has absolute value less than
+$1/\kappa$. So
+\[
+R(h')^2\le\frac{\kappa^{2r}}n+\frac r{\kappa^2}\le n^{\frac r d-1}+4rn^{-1/d}=(1+4r)n^{-1/d},
+\]
+using $\kappa\le n^{1/(2d)}$, $\kappa\ge n^{1/(2d)}/2$ and $r/d-1=-1/d$.
+\end{proof}
+
+The next count is the step that avoids a logarithmic loss in the upper bound.
+
+\begin{lemma}\label{lem:count}
+For every $u>0$, the number of residues $h\in\Z_n$ with $R(h)\le u$ is at most $(1+2u/\sqrt\lambda)^d$.
+\end{lemma}
+
+\begin{proof}
+For a residue $h$ let $\tilde h$ be its representative in $(-n/2,n/2]$, and for real $x$ let $\langle x\rangle$ be the
+representative of $x$ modulo one in $(-1/2,1/2]$. Put
+\[
+\mathbf y(h)=\Bigl(\frac{\tilde h}{\sqrt n},\ \Bigl\langle\frac{hL_e}n\Bigr\rangle_{e\in\mathcal F}\Bigr)\in\R^d .
+\]
+Then $|\mathbf y(h)|=R(h)$, since $|\tilde h|=|h|_n$ and $|\langle x\rangle|=\lVert x\rVert$. Let $h\ne h'$. The first
+coordinate of $\mathbf y(h)-\mathbf y(h')$ is $(\tilde h-\tilde h')/\sqrt n$, and $\tilde h-\tilde h'\equiv h-h'$ is a
+nonzero integer in its class, so $|\tilde h-\tilde h'|\ge|h-h'|_n$. Each other coordinate is a real number congruent
+to $(h-h')L_e/n$ modulo one, so its absolute value is at least $\lVert(h-h')L_e/n\rVert$. Hence $|\mathbf
+y(h)-\mathbf y(h')|^2\ge R(h-h')^2\ge\lambda$. The open balls of radius $\sqrt\lambda/2$ around the points $\mathbf
+y(h)$ with $R(h)\le u$ are disjoint and lie in the ball of radius $u+\sqrt\lambda/2$ about the origin. Comparing
+volumes, their number is at most $\bigl((u+\sqrt\lambda/2)/(\sqrt\lambda/2)\bigr)^d=(1+2u/\sqrt\lambda)^d$.
+\end{proof}
+
+\subsection{Two elementary facts}
+We use two facts about the skeleton walk and the binomial law, with proofs for completeness.
+
+\begin{lemma}\label{lem:passage}
+Let $(Z_k)_{k\ge0}$ be the walk on $\Z$ with $Z_0=0$ and independent steps $+1$ with probability $p/\rho$ and $-1$
+with probability $q/\rho$. Let $\tau=\min\{k:Z_k=1\}$ and $\varsigma=2\sqrt{pq}/\rho$. Then $\varsigma<1$,
+$\Pp(\tau>t)\le\varsigma^t$ for every integer $t\ge1$, $\E\tau^2<\infty$, and $\E\tau=1/\delta_s$ with $\delta_s=v/\rho$.
+Moreover, for every integer $\Lambda_\circ\ge1$, the walk started at $1$ reaches $\Lambda_\circ$ before $0$ with probability at least $1-q/p$.
+\end{lemma}
+
+\begin{proof}
+If $q=0$ then $\tau=1$, $\delta_s=1$, and all claims are immediate. Let $q>0$. Since $p\ne q$, $(\sqrt p-\sqrt q)^2>0$,
+that is $\varsigma<1$. If $\tau>t$ then $Z_t\le0$. For $\theta_*=\frac12\log(p/q)>0$, Markov's inequality gives
+$\Pp(Z_t\le0)\le\E e^{-\theta_*Z_t}=\bigl(\frac p\rho e^{-\theta_*}+\frac q\rho
+e^{\theta_*}\bigr)^t=\varsigma^t$. Thus $\Pp(\tau>t)\le\varsigma^t$, and $\E\tau^2=\sum_{t\ge0}(2t+1)\Pp(\tau>t)<\infty$. The
+process $Z_k-\delta_s k$ is a martingale. Optional stopping at the bounded time $\tau\wedge t$ gives
+$\E Z_{\tau\wedge t}=\delta_s\,\E(\tau\wedge t)$. As $t\to\infty$, $Z_{\tau\wedge t}\to1$ and $|Z_{\tau\wedge
+t}|\le\tau$, which is integrable; so dominated and monotone convergence give $1=\delta_s\E\tau$. For the last claim,
+$(q/p)^{Z_k}$ is a martingale because $\frac p\rho\cdot\frac qp+\frac q\rho\cdot\frac pq=1$. Started at $1$ and
+stopped on hitting $\{0,\Lambda_\circ\}$, it is bounded, and the hitting time is finite almost surely, since in each block of $\Lambda_\circ$
+steps all steps are $+1$ with probability $(p/\rho)^{\Lambda_\circ}>0$. Optional stopping gives $q/p=\pi_\circ(q/p)^{\Lambda_\circ}+(1-\pi_\circ)$ for the
+probability $\pi_\circ$ of reaching $\Lambda_\circ$ first, so $\pi_\circ=(1-q/p)/(1-(q/p)^{\Lambda_\circ})\ge1-q/p$.
+\end{proof}
+
+\begin{lemma}\label{lem:binom}
+Let $0<\rho<1$ and $A\ge1$. There are $c_B>0$ and $\nu_B$, depending only on $\rho$ and $A$, such that for all
+integers $\nu\ge\nu_B$ and $k$ with $|k-\rho\nu|\le A\sqrt\nu$,
+\[
+\Pp\bigl(\Bin(\nu,\rho)=k\bigr)\ge\frac{c_B}{\sqrt\nu}.
+\]
+\end{lemma}
+
+\begin{proof}
+Write $\varpi(k)=\binom\nu k\rho^k(1-\rho)^{\nu-k}$ and $\rho_*=\min(\rho,1-\rho)$. Let
+$\nu_B=\lceil4(A+3)^2/\rho_*^2\rceil$, so that $(A+3)\sqrt\nu\le\rho_*\nu/2$ for $\nu\ge\nu_B$. Then every integer $i$
+with $|i-\rho\nu|\le(A+2)\sqrt\nu$ lies in $[1,\nu-1]$. By Chebyshev's inequality,
+$\Pp(|\Bin(\nu,\rho)-\rho\nu|\le2\sqrt\nu)\ge1-\rho(1-\rho)/4>1/2$. This window contains at most $4\sqrt\nu+1\le5\sqrt\nu$
+integers, so it contains an integer $k_0$ with $\varpi(k_0)\ge1/(10\sqrt\nu)$.
+
+For $0\le i<\nu$ let $\varrho(i)=\varpi(i+1)/\varpi(i)=\frac{(\nu-i)\rho}{(i+1)(1-\rho)}$. Write $i=\rho\nu+y$ with
+$|y|\le(A+2)\sqrt\nu$. Then
+\[
+\varrho(i)=\frac{1-y/((1-\rho)\nu)}{1+(y+1)/(\rho\nu)} .
+\]
+Both $|y|/((1-\rho)\nu)$ and $(|y|+1)/(\rho\nu)$ are at most $(A+3)/(\rho_*\sqrt\nu)\le1/2$. For $|x|\le1/2$ we have
+$x\ge\log(1+x)\ge x-x^2\ge-\frac32|x|$. Hence
+\[
+|\log\varrho(i)|\le\frac32\Bigl(\frac{|y|}{(1-\rho)\nu}+\frac{|y|+1}{\rho\nu}\Bigr)\le\frac{3(A+3)}{\rho_*\sqrt\nu}.
+\]
+Now let $|k-\rho\nu|\le A\sqrt\nu$. Then $|k-k_0|\le(A+2)\sqrt\nu$, and every $i$ between $k$ and $k_0$ satisfies
+$|i-\rho\nu|\le(A+2)\sqrt\nu$. Writing $\varpi(k)/\varpi(k_0)$ as a product of at most $(A+2)\sqrt\nu$ factors
+$\varrho(i)$ or $1/\varrho(i)$ gives $\varpi(k)\ge\varpi(k_0)\exp(-3(A+2)(A+3)/\rho_*)$. So the lemma holds with
+$c_B=\exp(-3(A+2)(A+3)/\rho_*)/10$.
+\end{proof}
+
+\section{The lower bound}\label{sec:lower}
+
+\begin{proposition}\label{prop:lower}
+There is $C_1$ such that for every $n\ge3$, every placement, every integer $h\not\equiv0$ and every $t\ge1$,
+\begin{equation}\label{eq:dlow}
+d_{\rm TV}(t)\ \ge\ \frac12-\pi^2C_1\,\frac{t\,R(h)^2}n .
+\end{equation}
+Consequently $\tv\ge n/(4\pi^2C_1\lambda)$.
+\end{proposition}
+
+\begin{proof}
+\emph{The potential.} Fix $h$. Replacing $h$ by a congruent integer changes neither $R(h)$ nor the character
+$\chi$ used below, so we assume $|h|=|h|_n$. In each component of $\mathcal F$ choose a root $o$. Define $\varphi:V\to\R$ by
+$\varphi(o)=0$ at each root and $\varphi(e^+)-\varphi(e^-)=\theta_e$ for every forest edge $e$, where
+$\theta_e=\langle hL_e/n\rangle$ is the representative of $hL_e/n$ modulo one in $(-1/2,1/2]$. This is consistent
+because $\mathcal F$ is a forest. The path from a root to any label has at most $r$ edges, so by Cauchy--Schwarz
+\begin{equation}\label{eq:phi}
+\lVert\varphi\rVert_\infty\le\sum_{e\in\mathcal F}|\theta_e|\le\sqrt r\,\Bigl(\sum_e\theta_e^2\Bigr)^{1/2}\le\sqrt
+r\,R(h).
+\end{equation}
+Let $i,j$ lie in one component, and let $\Pi$ be the path from $i$ to $j$ in $\mathcal F$. For $e\in\Pi$ let
+$\epsilon_e=+1$ if $\Pi$ traverses $e$ from $e^-$ to $e^+$ and $\epsilon_e=-1$ otherwise. Then
+$\sigma(j)-\sigma(i)=\sum_{e\in\Pi}\epsilon_eL_e$ in $\Z_n$ and $\varphi(j)-\varphi(i)=\sum_{e\in\Pi}\epsilon_e\theta_e$. If $a\equiv a'$ modulo $n$ then $ha/n\equiv ha'/n$ modulo one. Hence
+\begin{equation}\label{eq:phase}
+\varphi(j)-\varphi(i)\equiv\frac{h(\sigma(j)-\sigma(i))}n\pmod 1 .
+\end{equation}
+
+\emph{The phase identity.} Start the chain in stationarity. For step $s$ let $o_s=\pm1$ if $A_s$ is the
+ordinary action $\pm1$, and $o_s=0$ otherwise. Let $\xi_s=\varphi(j)-\varphi(i)$ if $A_s$ is the extra
+action $(i,j)$, and $\xi_s=0$ otherwise. Put $S_t=\sum_{s\le t}o_s$ and $W_t=\sum_{s\le t}\xi_s$. In
+$\Z_n$, $X_s-X_{s-1}$ equals $o_s$ after an ordinary action, $\sigma(j)-\sigma(i)$ after the extra action
+$(i,j)$, and $0$ after holding. By~\eqref{eq:phase}, for every path,
+\[
+\frac{h(X_t-X_0)}n\equiv\frac{hS_t}n+W_t\pmod1 .
+\]
+Let $Y=h(S_t-vt)/n+W_t$ and $\chi(x)=e^{2\pi ihx/n}$. Then $\chi(X_t)\overline{\chi(X_0)}=e^{2\pi ihvt/n}e^{2\pi
+iY}$. Since $\cos(2\pi y)\ge1-2\pi^2y^2$,
+\begin{equation}\label{eq:corlow}
+\bigl|\E\,\chi(X_t)\overline{\chi(X_0)}\bigr|=\bigl|\E e^{2\pi iY}\bigr|\ge\E\cos(2\pi Y)\ge1-2\pi^2\E Y^2 .
+\end{equation}
+
+\emph{The correlation is at most twice the distance.} Since $h\not\equiv0$, $\sum_y\chi(y)=0$. So
+\[
+\E\,\chi(X_t)\overline{\chi(X_0)}=\frac1n\sum_x\overline{\chi(x)}\sum_y\Bigl(P^t(x,y)-\frac1n\Bigr)\chi(y),
+\]
+and each inner sum has modulus at most $\sum_y|P^t(x,y)-1/n|\le2d_{\rm TV}(t)$. With~\eqref{eq:corlow},
+$d_{\rm TV}(t)\ge\frac12-\pi^2\E Y^2$.
+
+\emph{The ordinary steps.} At every site, $\E[o_s\mid\mathcal P_{s-1}]=p-q=v$ and
+$\E[(o_s-v)^2\mid\mathcal P_{s-1}]=\rho-v^2\le1$. So $S_t-vt$ is a sum of orthogonal martingale differences
+and $\E(S_t-vt)^2\le t$. Since $|h|=|h|_n$, we get
+$\E\bigl(h(S_t-vt)/n\bigr)^2\le t|h|_n^2/n^2\le tR(h)^2/n$.
+
+\emph{Forward and backward sums.} For a function $\omega:V\to\R$ define $(B\omega)(i)=\sum_{j\ne i}b_{ij}(\omega(j)-\omega(i))$ and
+$(B^{\top}\omega)(i)=\sum_{j\ne i}b_{ji}(\omega(j)-\omega(i))$. By balance, $B^\top$ is the matrix transpose of $B$. We extend any
+function on $V$ to $\Z_n$ by $\sigma(i)\mapsto$ its value at $i$ and $0$ at unmarked sites. Let $\xi_s^\omega=\omega(j)-\omega(i)$ if
+$A_s$ is the extra action $(i,j)$ and $\xi^\omega_s=0$ otherwise. Let $b_{\rm tot}=\sum_{i\ne j}b_{ij}$. Define
+\[
+F^{\rightarrow}_\omega=\sum_{s=1}^t\bigl(\xi^\omega_s-(B\omega)(X_{s-1})\bigr),\qquad
+F^{\leftarrow}_\omega=\sum_{s=1}^t\bigl(-\xi^\omega_s-(B^\top\omega)(X_s)\bigr).
+\]
+We claim
+\begin{equation}\label{eq:mart}
+\E\bigl(F^{\rightarrow}_\omega\bigr)^2\le\frac{4b_{\rm tot}\lVert\omega\rVert_\infty^2t}n,\qquad
+\E\bigl(F^{\leftarrow}_\omega\bigr)^2\le\frac{4b_{\rm tot}\lVert\omega\rVert_\infty^2t}n .
+\end{equation}
+Given $\mathcal P_{s-1}$ with $X_{s-1}=\sigma(i)$, the action $(i,j)$ has probability $b_{ij}$, so
+$\E[\xi^\omega_s\mid\mathcal P_{s-1}]=(B\omega)(X_{s-1})$. Thus the summands of $F^\rightarrow_\omega$ are orthogonal martingale
+differences. Each has second moment at most $\E(\xi^\omega_s)^2$, and since $X_{s-1}$ is uniform,
+$\E(\xi^\omega_s)^2=\frac1n\sum_{i\ne j}b_{ij}(\omega(j)-\omega(i))^2\le4b_{\rm tot}\lVert\omega\rVert_\infty^2/n$. This gives the first
+bound. For the second let $\mathcal G_s$ be the $\sigma$-field generated by $X_s,A_{s+1},X_{s+1},\dots,A_t,X_t$. For a site $x$, an action
+$\mathsf a$ that leads from $x$ to $y$, and an event $\mathcal E$ of the future after time $s$, the Markov property
+and the uniform law of $X_{s-1}$ and $X_s$ give
+\[
+\Pp(X_{s-1}=x,A_s=\mathsf a,X_s=y,\mathcal E)=\tfrac1n\,P_{\mathsf a}(x,y)\,\Pp(\mathcal E\mid X_s=y),
+\]
+\[
+\Pp(X_s=y,\mathcal E)=\tfrac1n\Pp(\mathcal E\mid X_s=y),
+\]
+where $P_{\mathsf a}(x,y)$ is the probability of $\mathsf a$ at $x$. So
+$\Pp(X_{s-1}=x,A_s=\mathsf a\mid\mathcal G_s)=P_{\mathsf a}(x,X_s)$. If $X_s=\sigma(j)$, the extra actions into
+$\sigma(j)$ are the $(i,j)$, each of conditional probability $b_{ij}$. Hence
+$\E[\xi^\omega_s\mid\mathcal G_s]=\sum_{i\ne j}b_{ij}(\omega(j)-\omega(i))=-(B^\top\omega)(X_s)$, also when $X_s$ is unmarked, where both
+sides vanish. So the summand $\zeta_s=-\xi^\omega_s-(B^\top\omega)(X_s)$ has $\E[\zeta_s\mid\mathcal G_s]=0$, while $\zeta_{s'}$ is $\mathcal
+G_s$-measurable for $s'>s$. The $\zeta_s$ are therefore orthogonal, and $\E\zeta_s^2\le\E(\xi^\omega_s)^2$. This gives the second
+bound.
+
+\emph{The compensator.} Let $G=B\varphi$. For each component $\Gamma'$ of $\Gamma$,
+\[
+\sum_{i\in\Gamma'}G(i)=\sum_{i\in\Gamma'}\sum_{j}b_{ij}\varphi(j)-\sum_{i\in\Gamma'}b_i\varphi(i)
+=\sum_{j\in\Gamma'}\varphi(j)\Bigl(\sum_ib_{ij}-b_j\Bigr)=0
+\]
+by balance, since $b_{ij}>0$ only inside components. The symmetric matrix $B+B^\top$ equals $-\mathcal L$, where
+$\mathcal L$ is the Laplacian of $\Gamma$ with weights $b_{ij}+b_{ji}$. Its kernel consists of the functions that are
+constant on each component, and its range is the orthogonal complement: the functions with sum zero on each component.
+So there is a unique $\psi$ with sum zero on each component and $(B+B^\top)\psi=G$. Let $\mathcal L^+$ be the
+pseudo-inverse. Since $|G(i)|\le2b_i\lVert\varphi\rVert_\infty\le2\lVert\varphi\rVert_\infty$,
+\[
+\lVert\psi\rVert_\infty\le\lVert\psi\rVert_2\le\lVert\mathcal L^+\rVert\,\lVert G\rVert_2\le C_2\lVert\varphi\rVert_\infty,
+\qquad C_2=2\sqrt m\,\lVert\mathcal L^+\rVert .
+\]
+Adding the two sums for $\omega=\psi$,
+\[
+F^\rightarrow_\psi+F^\leftarrow_\psi=-\sum_{s=1}^t(B\psi)(X_{s-1})-\sum_{s=1}^t(B^\top\psi)(X_{s})
+=-\sum_{s=1}^tG(X_{s-1})-(B^\top\psi)(X_t)+(B^\top\psi)(X_0),
+\]
+where we shifted the index in the second sum and used $(B+B^\top)\psi=G$ (both sides vanish at unmarked sites). Thus
+\[
+\sum_{s=1}^tG(X_{s-1})=-F^\rightarrow_\psi-F^\leftarrow_\psi+(B^\top\psi)(X_0)-(B^\top\psi)(X_t).
+\]
+Each endpoint term is supported on the $m$ marked sites and bounded by $2\lVert\psi\rVert_\infty$, because the
+incoming sums are at most one. Since $X_0$ and $X_t$ are uniform, each has $L^2$ norm at most
+$2\sqrt{m/n}\,\lVert\psi\rVert_\infty$.
+
+\emph{Collecting.} By the definition of $F^\rightarrow_\varphi$, $W_t=F^\rightarrow_\varphi+\sum_{s=1}^tG(X_{s-1})$.
+By~\eqref{eq:mart}, the endpoint bounds, $t\ge1$ and~\eqref{eq:phi},
+\[
+\lVert W_t\rVert_{L^2}\le2\sqrt{b_{\rm tot}t/n}\,\bigl(\lVert\varphi\rVert_\infty+2\lVert\psi\rVert_\infty\bigr)
++4\sqrt{m/n}\,\lVert\psi\rVert_\infty\le C_3\sqrt r\,R(h)\sqrt{t/n},
+\]
+with $C_3=2\sqrt{b_{\rm tot}}(1+2C_2)+4\sqrt m\,C_2$. So $\E Y^2\le2tR(h)^2/n+2C_3^2r\,tR(h)^2/n=C_1tR(h)^2/n$ with
+$C_1=2+2rC_3^2$. This proves~\eqref{eq:dlow}.
+
+Choose $h$ with $R(h)^2=\lambda$. Then $d_{\rm TV}(t)>1/4$ for every integer $1\le t<n/(4\pi^2C_1\lambda)$, and
+$d_{\rm TV}(0)=1-1/n>1/4$. Hence $\tv\ge n/(4\pi^2C_1\lambda)$.
+\end{proof}
+
+\begin{remark}\label{rem:tol}
+By~\eqref{eq:dlow}, for every $0<\delta<1/2$ we have $t_{\rm mix}(\delta)\ge(1/2-\delta)\,n/(\pi^2C_1\lambda)$.
+\end{remark}
+
+\section{One block of travel dominates a convolution}\label{sec:block}
+
+Let $w=\lfloor\sqrt n\rfloor$, $\ell=\lfloor3n/v\rfloor$ and $Q=P^\ell$. Let $U$ be uniform on the integers
+$\{-w,\dots,w\}$, read modulo $n$. Let $J$ be independent of $U$, with $J=0$ with probability $1/2$ and $J=L_e$ with
+probability $1/(2r)$ for each $e\in\mathcal F$ (the events are indexed by $e$, so equal displacements are counted
+separately). Let $K(x,y)=\Pp(x+U+J=y)$. This kernel is translation invariant and doubly stochastic.
+
+\begin{proposition}\label{prop:block}
+There are $c_M>0$ and $n_1$ such that for $n\ge n_1$, every placement and all $x,y\in\Z_n$,
+$Q(x,y)\ge c_MK(x,y)$.
+\end{proposition}
+
+\begin{proof}
+\emph{Reduction.} For $n\ge5$ we have $2w+1\le n$, so $U$ has point masses $1/(2w+1)$, and
+$K(x,y)=\sum_{l}\Pp(J=l)\Pp(U\equiv y-x-l)\le1/(2w+1)$. If $K(x,y)>0$, then $y=x+l+z$ for some $l\in\{0\}\cup\{L_e\}$
+and some integer $|z|\le w$. We show below that there is $c'>0$ with
+\begin{equation}\label{eq:path}
+P^\ell(x,x+l+z)\ge c'/\sqrt n
+\end{equation}
+for every $x$, every choice of $l$ (either $l=0$, or $l=L_e$ for a forest edge $e$) and every $|z|\le w$. Since $2w+1\ge\sqrt n$,
+this gives $Q(x,y)\ge c'/\sqrt n\ge c'/(2w+1)\ge c'K(x,y)$, so $c_M=c'$ works.
+
+\emph{The itinerary.} Fix $x$, $l$ and $z$, and let $\Lambda=3n+z$. If $l=0$, the itinerary consists of one
+\emph{leg}: $\Lambda$ forward ordinary unit moves starting at $x$. If $l=L_e$ with $e=(i,j)$, let $\Lambda'\in[0,n-1]$ be
+the integer with $\Lambda'\equiv\sigma(i)-x$. The itinerary is: a leg of $\Lambda'$ forward moves from $x$ to $\sigma(i)$, then
+the extra action $(i,j)$, then a leg of $\Lambda-\Lambda'\ge2n-\sqrt n>0$ forward moves from $\sigma(j)$. In both cases
+the endpoint is $x+\Lambda+l\equiv x+l+z$. Let $\mathsf e=0$ if $l=0$ and $\mathsf e=1$ otherwise.
+
+A leg of length $\Lambda_\circ$ from a site $x_0$ is identified with the integer interval $[0,\Lambda_\circ]$, the point $k$ standing for the
+site $x_0+k$. Call $k$ a \emph{mark} if $k\in\{0,\Lambda_\circ\}$ or $x_0+k\in\sigma(V)$. Since $\Lambda_\circ\le\Lambda\le4n$, each residue
+occurs at most five times in $[0,\Lambda_\circ]$, so a leg has at most $5m+2$ marks. Consecutive marks cut the leg into
+\emph{segments} of positive length. In total there are $g\le10m+2$ segments, of lengths $\Lambda_1,\dots,\Lambda_g\ge1$
+with $\sum_a\Lambda_a=\Lambda$. A segment $[k_a,k_a+\Lambda_a]$ has no mark in its interior, so every site
+$x_0+k$ with $k_a<k<k_a+\Lambda_a$ is unmarked. At such sites the only actions are $+1$, $-1$ and holding, with
+probabilities $p$, $q$ and $1-\rho$.
+
+\emph{The paths.} We count paths of the labelled chain of length exactly $\ell$ of the following form. The segments are
+traversed in order. On arrival at the left end of a segment (or at time $0$ for the first one), the next action is the
+ordinary $+1$. After it, the walk moves in the interior of the segment by $\pm1$ steps and holdings until it first
+reaches the right end; it never returns to the left end. On arrival at $\sigma(i)$ at the end of the first leg (or at
+time $0$ if $\Lambda'=0$), the next action is $(i,j)$. The last move of the last segment happens at time $\ell$. Such a
+path is described by its \emph{skeletons}, the sequences of positions of the $\pm1$ moves in each segment, and by its
+\emph{holding numbers}: before each $\pm1$ move from an interior position the walk holds $\gamma-1\ge0$ times. For a
+segment of length $\Lambda_a$, the skeleton is a nearest-neighbour path $0=y_0,y_1=1,y_2,\dots,y_{1+N_a}=\Lambda_a$
+with $0<y_k<\Lambda_a$ for $1\le k\le N_a$; here $N_a\ge0$ is the number of moves after the forced one. Different
+skeletons or holding numbers give different labelled paths, all from $x$ to $x+l+z$. Call the $N_a$ moves after the
+forced one the \emph{skeleton moves}. The probability of one such path is
+\[
+p^{g}\,b_{ij}^{\mathsf e}\prod_{\text{skeleton moves}}\Bigl(\frac p\rho\text{ or }\frac q\rho\Bigr)\prod_{k=1}^{N}
+(1-\rho)^{\gamma_k-1}\rho ,
+\]
+where $N=\sum_aN_a$ and $\gamma_1,\dots,\gamma_N\ge1$ are the holding numbers plus one. The total time is
+$g+\mathsf e+\sum_k\gamma_k$, which must equal $\ell$. Let $\ell'=\ell-g-\mathsf e$. For fixed skeletons, the sum over
+admissible $(\gamma_k)$ of $\prod_k(1-\rho)^{\gamma_k-1}\rho$ equals $\Upsilon(N)=\Pp(\Theta_1+\dots+\Theta_N=\ell')$,
+where the $\Theta_k$ are independent geometric variables on $\{1,2,\dots\}$ with success probability $\rho$.
+Let $(Z^{(a)})_{a\le g}$ be independent copies of the walk of Lemma~\ref{lem:passage}, with $Z^{(a)}$ started at
+$1$. Let $\mathcal S_a$ be the event that $Z^{(a)}$ reaches $\Lambda_a$ before $0$, and let $N_a$ be the time
+$Z^{(a)}$ first reaches $\Lambda_a$. On $\mathcal S_a$ this time is the number of skeleton moves of the corresponding
+skeleton, which is why we use the same symbol. The skeleton weights are the probabilities of the corresponding paths of these
+walks. Summing,
+\begin{equation}\label{eq:skel}
+P^\ell(x,x+l+z)\ \ge\ p^{g}\,b_{ij}^{\mathsf e}\ \E\bigl[\Upsilon(N);\ \mathcal S\bigr],\qquad
+\mathcal S=\bigcap_a\mathcal S_a,\quad N=\sum_aN_a .
+\end{equation}
+
+\emph{Success and travel time.} By Lemma~\ref{lem:passage} and independence,
+$\Pp(\mathcal S)\ge s_0=(1-q/p)^{10m+2}>0$. By the strong Markov property, $N_a$ is a sum of $\Lambda_a-1$ independent
+copies of $\tau$, and so $N$ is a sum of $\Lambda-g$ independent copies of $\tau$. By Lemma~\ref{lem:passage},
+$\E N=(\Lambda-g)/\delta_s$ and $\operatorname{Var}N\le4n\E\tau^2$. Choose $C_4$ with $4\E\tau^2/C_4^2\le s_0/2$. By
+Chebyshev's inequality the event $\mathcal T=\{|N-(\Lambda-g)/\delta_s|\le C_4\sqrt n\}$ has
+$\Pp(\mathcal T^c)\le s_0/2$, so $\Pp(\mathcal S\cap\mathcal T)\ge s_0/2$.
+
+\emph{Exact arrival time.} On $\mathcal T$ we compare $\ell'$ with $N/\rho$. Since $\rho\delta_s=v$,
+\[
+\Bigl|\ell'-\frac N\rho\Bigr|\le|\ell-\tfrac{3n}v|+g+\mathsf e+\Bigl|\frac{3n}v-\frac{\Lambda-g}v\Bigr|
++\frac1\rho\Bigl|\frac{\Lambda-g}\delta_s-N\Bigr|\le C_5\sqrt n,
+\]
+with $C_5=10m+4+(10m+3)/v+C_4/\rho$, using $|z|\le\sqrt n$. Since a sum of $N$ such geometric variables equals $\ell'$
+exactly when $\ell'$ is split into $N$ positive parts,
+\[
+\Upsilon(N)=\binom{\ell'-1}{N-1}\rho^N(1-\rho)^{\ell'-N}=\rho\,\Pp\bigl(\Bin(\ell'-1,\rho)=N-1\bigr).
+\]
+For large $n$ we have $n\le\ell'-1\le3n/v$. On $\mathcal T$,
+$|(N-1)-\rho(\ell'-1)|\le\rho C_5\sqrt n+1\le A\sqrt{\ell'-1}$ with $A=\rho C_5+1$. Lemma~\ref{lem:binom} gives
+$\Upsilon(N)\ge\rho c_B/\sqrt{\ell'-1}\ge\rho c_B\sqrt{v/3}/\sqrt n$ once $\ell'-1\ge\nu_B$. Hence, by~\eqref{eq:skel},
+\[
+P^\ell(x,x+l+z)\ge p^{10m+2}\min(1,b_{\min})\,\frac{s_0}2\,\rho c_B\sqrt{v/3}\,\frac1{\sqrt n},
+\]
+where $b_{\min}$ is the least positive $b_{ij}$. This is~\eqref{eq:path}. The time parity causes no problem because
+$1-\rho>0$ at unmarked sites; no holding at marked sites is used.
+\end{proof}
+
+\section{The upper bound}\label{sec:upper}
+
+For $f:\Z_n\to\mathbb C$ let $\hat f(h)=\sum_xf(x)e^{2\pi ihx/n}$ and $\lVert f\rVert_2^2=\sum_x|f(x)|^2$. Parseval's
+identity is $\sum_{h\in\Z_n}|\hat f(h)|^2=n\lVert f\rVert_2^2$. A matrix acts on functions by $(Af)(x)=\sum_y
+A(x,y)f(y)$.
+
+\begin{lemma}\label{lem:energy}
+Let $n\ge\max(n_1,81)$ and $c_Q=\min(c_M,1/2)$. For $A=Q$ and for $A=Q^\top$, and every $f$,
+\begin{equation}\label{eq:energy}
+\lVert f\rVert_2^2-\lVert Af\rVert_2^2\ \ge\ \frac{c_8}n\sum_{h\in\Z_n}\min\bigl(1,R(h)^2\bigr)|\hat f(h)|^2,
+\qquad c_8=\frac{c_Q}{1152\,r}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By Proposition~\ref{prop:block}, $Q'=(Q-c_QK)/(1-c_Q)$ has nonnegative entries. Its row and column sums are one,
+since $Q$ and $K$ are doubly stochastic. Let $K_A=K$ and $Q'_A=Q'$ if $A=Q$, and $K_A=K^\top$, $Q'_A=Q'^\top$ if
+$A=Q^\top$. Then $A=c_QK_A+(1-c_Q)Q'_A$. A doubly stochastic matrix $H$ is an $\ell^2$ contraction: by Cauchy--Schwarz
+with row sums one, $|Hf(x)|^2\le\sum_yH(x,y)|f(y)|^2$, and summing over $x$ uses the column sums. By the triangle
+inequality and convexity of $s\mapsto s^2$,
+\[
+\lVert Af\rVert_2^2\le\bigl(c_Q\lVert K_Af\rVert_2+(1-c_Q)\lVert f\rVert_2\bigr)^2\le
+c_Q\lVert K_Af\rVert_2^2+(1-c_Q)\lVert f\rVert_2^2 .
+\]
+So $\lVert f\rVert_2^2-\lVert Af\rVert_2^2\ge c_Q(\lVert f\rVert_2^2-\lVert K_Af\rVert_2^2)$. Let
+$\hat U(h)=\E e^{2\pi ihU/n}$ and $\hat J(h)=\E e^{2\pi ihJ/n}$. Since $K(x,y)=\Pp(U+J=y-x)$, a direct computation gives
+$\widehat{Kf}(h)=\overline{\hat U(h)\hat J(h)}\hat f(h)$ and $\widehat{K^\top f}(h)=\hat U(h)\hat J(h)\hat f(h)$. By
+Parseval,
+\[
+n\bigl(\lVert f\rVert_2^2-\lVert K_Af\rVert_2^2\bigr)=\sum_h\bigl(1-|\hat U(h)\hat J(h)|^2\bigr)|\hat f(h)|^2 .
+\]
+It remains to prove $1-|\hat U(h)\hat J(h)|^2\ge\min(1,R(h)^2)/(1152r)$.
+
+For complex $x,y$ in the closed unit disc, $1-|xy|^2\ge\max(1-|x|^2,1-|y|^2)$. For a random variable $Z$ on $\Z_n$
+with an independent copy $Z'$, $|\E e^{2\pi ihZ/n}|^2=\E\cos(2\pi h(Z-Z')/n)$. Also $1-\cos(2\pi y)=2\sin^2(\pi\lVert
+y\rVert)\ge8\lVert y\rVert^2$, since $\sin(\pi s)\ge2s$ for $0\le s\le1/2$.
+
+\emph{The jump part.} The event that $J=0$ and $J'=L_e$ (the copy using edge $e$) has probability $1/(4r)$. So
+$1-|\hat J(h)|^2\ge\sum_e\frac1{4r}\cdot8\lVert hL_e/n\rVert^2=\frac2r\sum_e\lVert hL_e/n\rVert^2$.
+
+\emph{The uniform part.} Let $\vartheta=|h|_n/n\in[0,1/2]$. Note $n\ge81$ gives $w\ge9$ and $w^2\ge n/4$. Modulo one,
+$h(U-U')/n\equiv\pm\vartheta(U-U')$. If $\vartheta\le1/(2w+1)$, consider the pairs with $U-U'\in[w/4,w/2]$. There are
+at least $w/8$ integers in that interval, each attained by at least $w$ pairs, so these pairs have probability at
+least $w^2/(8(2w+1)^2)\ge1/72$. For them $0\le\vartheta(U-U')<1/4$, so $\lVert\vartheta(U-U')\rVert\ge\vartheta w/4$.
+Thus $1-|\hat U(h)|^2\ge\frac1{72}\cdot8\cdot\frac{\vartheta^2w^2}{16}\ge\frac{|h|_n^2}{576n}$. If
+$\vartheta>1/(2w+1)$, the geometric sum gives
+\[
+|\hat U(h)|=\frac{|\sin((2w+1)\pi\vartheta)|}{(2w+1)\sin(\pi\vartheta)}\le\frac1{(2w+1)\cdot2\vartheta}<\frac12,
+\]
+so $1-|\hat U(h)|^2\ge3/4$. In both cases $1-|\hat U(h)|^2\ge\min(1,|h|_n^2/n)/576$.
+
+\emph{Combining.} With $\mathsf a=|h|_n^2/n$ and $\mathsf b=\sum_e\lVert hL_e/n\rVert^2$,
+\[
+1-|\hat U\hat J|^2\ge\frac12\Bigl(\frac{\min(1,\mathsf a)}{576}+\frac{2\mathsf b}r\Bigr)
+\ge\frac{\min(1,\mathsf a)+\min(1,\mathsf b)}{1152\,r}\ge\frac{\min(1,\mathsf a+\mathsf b)}{1152\,r}.
+\]
+Since $\mathsf a+\mathsf b=R(h)^2$, this completes the proof.
+\end{proof}
+
+\begin{proposition}\label{prop:upper}
+There are $C_6$ and $n_2$ such that for $n\ge n_2$ and every placement, $e_\infty(t)\le1/4$ for some
+$t\le C_6n/\lambda$. Hence $\ti\le C_6n/\lambda$.
+\end{proposition}
+
+\begin{proof}
+Let $n_2\ge\max(n_1,81)$ be so large that Lemma~\ref{lem:lambda} applies and $(1+4r)n^{-1/d}\le1$, so $\lambda\le1$.
+Fix $A\in\{Q,Q^\top\}$ and $x\in\Z_n$. Let $f_j=A^j\mathbf 1_x$ and $\bar f_j=f_j-1/n$. For $A=Q^\top$, $f_j(y)=Q^j(x,y)$
+is the row of $Q^j$ at $x$; for $A=Q$, $f_j(y)=Q^j(y,x)$ is its column. Both are probability vectors, so $|\hat{\bar
+f}_j(h)|=|\hat f_j(h)|\le1$ for $h\ne0$, and $\hat{\bar f}_j(0)=0$. As $A$ fixes constants, $\bar f_{j+1}=A\bar f_j$.
+Let $z_j=\lVert\bar f_j\rVert_2^2$; then $z_0=1-1/n\le1$.
+
+\emph{The recursion.} For $0<u\le1$ let $\mathcal B(u)=n^{-1}(1+2u/\sqrt\lambda)^d$. If $R(h)>u$ then
+$\min(1,R(h)^2)\ge u^2$. By Lemma~\ref{lem:count}, at most $n\mathcal B(u)$ residues have $R(h)\le u$, and each has
+$|\hat{\bar f}_j(h)|^2\le1$. So by Parseval
+$\sum_h\min(1,R(h)^2)|\hat{\bar f}_j(h)|^2\ge u^2(nz_j-n\mathcal B(u))$, and~\eqref{eq:energy} gives
+\begin{equation}\label{eq:rec}
+z_{j+1}\le(1-c_8u^2)z_j+c_8u^2\mathcal B(u).
+\end{equation}
+Iterating, $z_{j+k}\le\mathcal B(u)+e^{-c_8u^2k}\max(z_j-\mathcal B(u),0)$.
+
+\emph{Dyadic scales.} Let $u_i=2^{-i}$ and let $I\ge0$ be the largest $i$ with $u_i\ge\sqrt\lambda$; then
+$\sqrt\lambda\le u_I<2\sqrt\lambda$. At scale $u_0=1$, after $k_0=\lceil\log n/c_8\rceil$ steps,
+$z\le\mathcal B(1)+1/n\le2\mathcal B(1)$. For $1\le i\le I$, suppose $z\le2\mathcal B(u_{i-1})$. Since
+$1+4u/\sqrt\lambda\le2(1+2u/\sqrt\lambda)$, we have $\mathcal B(2u)\le2^d\mathcal B(u)$, so $z\le2^{d+1}\mathcal
+B(u_i)$. After $k_i=\lceil(d+1)\log2/(c_8u_i^2)\rceil$ further steps, $z\le2\mathcal B(u_i)$. At the end of scale $I$,
+$z\le2\mathcal B(u_I)\le2\cdot5^d/n$.
+
+\emph{The last stage.} Every $h\ne0$ has $R(h)^2\ge\lambda$ and $\lambda\le1$, so~\eqref{eq:energy} and Parseval give
+$z_{j+1}\le(1-c_8\lambda)z_j$. After $k_f=\lceil\log(8\cdot5^d)/(c_8\lambda)\rceil$ further steps, $z\le1/(4n)$.
+
+\emph{Counting steps.} Let $\mathcal J=k_0+\sum_{i=1}^Ik_i+k_f$. Since $4^I=u_I^{-2}\le1/\lambda$, we have
+$\sum_{i=1}^Ik_i\le I+\frac{(d+1)\log2}{c_8}\cdot\frac43\cdot4^I\le I+\frac{2(d+1)}{c_8\lambda}$. Also $I\le\log_2
+(1/\sqrt\lambda)\le1/\lambda$. By Lemma~\ref{lem:lambda}, $1/\lambda\ge n^{1/d}/(1+4r)$, and $\log n=d\log n^{1/d}\le
+dn^{1/d}\le d(1+4r)/\lambda$. Hence $\mathcal J\le C_7/\lambda$ for a constant $C_7$. The number $\mathcal J$ does not
+depend on $x$ or on the choice of $A$.
+
+\emph{From $\ell^2$ to pointwise.} Let $\bar r_x(y')=Q^{\mathcal J}(x,y')-1/n$ and $\bar c_y(y')=Q^{\mathcal
+J}(y',y)-1/n$. By the above, $\lVert\bar r_x\rVert_2^2\le1/(4n)$ and $\lVert\bar c_y\rVert_2^2\le1/(4n)$. Since $Q$
+is doubly stochastic,
+\[
+Q^{2\mathcal J}(x,y)-\frac1n=\sum_{y'}\bar r_x(y')\bar c_y(y'),
+\]
+so $|nQ^{2\mathcal J}(x,y)-1|\le n\lVert\bar r_x\rVert_2\lVert\bar c_y\rVert_2\le1/4$. Thus $e_\infty(2\mathcal
+J\ell)\le1/4$, and $2\mathcal J\ell\le2C_7\cdot3n/(v\lambda)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The lower bound is Proposition~\ref{prop:lower}. If $e_\infty(t)\le1/4$, then for every $x$,
+$\lVert P^t(x,\cdot)-1/n\rVert_{\rm TV}=\frac1{2n}\sum_y|nP^t(x,y)-1|\le1/8$, so $\tv\le\ti$. The upper bound is
+Proposition~\ref{prop:upper}. The bounds on $\lambda$ are Lemma~\ref{lem:lambda}, and the last statement follows
+since $n/\lambda\ge n^{1+1/d}/(1+4r)$ and $n/\lambda\le n^2$.
+\end{proof}
+
+\section{Random placements}\label{sec:random}
+
+Throughout this section $c_T$ and $C_T$ are the constants of~\eqref{eq:main}, $n\ge n_0$, $T\in\{\tv,\ti\}$, and
+$c_Tn/\lambda\le T\le C_Tn/\lambda$ for every placement.
+
+\emph{The independent model.} Let $\tilde\sigma:V\to\Z_n$ have independent uniform values, and let $\Delta$ be the
+event that $\tilde\sigma$ is injective. Then $\Pp(\Delta^c)\le\binom m2/n\le1/2$ for $n\ge m^2$, and the law of
+$\tilde\sigma$ given $\Delta$ is the uniform law on injections. Hence for every event $\mathcal E$ of placements,
+\begin{equation}\label{eq:cond}
+\Pp_\sigma(\mathcal E)=\frac{\Pp(\{\tilde\sigma\in\mathcal E\}\cap\Delta)}{\Pp(\Delta)},\qquad
+\Pp(\{\tilde\sigma\in\mathcal E\}\cap\Delta)\le\Pp_\sigma(\mathcal E)\le2\,\Pp(\{\tilde\sigma\in\mathcal
+E\}\cap\Delta).
+\end{equation}
+Displacements $L_e=\tilde\sigma(e^+)-\tilde\sigma(e^-)$ and the quantity $\lambda$ are defined for every map
+$\tilde\sigma$.
+
+\begin{lemma}\label{lem:bij}
+The values of $\tilde\sigma$ at the roots of the components and the displacements $(L_e)_{e\in\mathcal F}$ are
+independent and uniform on $\Z_n$.
+\end{lemma}
+
+\begin{proof}
+The map from $\tilde\sigma\in\Z_n^V$ to the root values and the displacements is a bijection onto $\Z_n^{m}$: the
+inverse reconstructs $\tilde\sigma$ along each tree from its root, one forest edge at a time. A bijection maps the
+uniform law on $\Z_n^V$ to the uniform law on $\Z_n^m$.
+\end{proof}
+
+We couple the displacements with continuous variables. Let $(U_e)_{e\in\mathcal F}$ be independent and uniform on
+$[0,1)$, and let $L_e=\lfloor nU_e\rfloor$, read modulo $n$. These are independent and uniform on $\Z_n$, and we take
+the root values independent of them. Then $|L_e/n-U_e|<1/n$, so for every integer $h\ge0$,
+\begin{equation}\label{eq:couple}
+\bigl|\lVert hL_e/n\rVert-\lVert hU_e\rVert\bigr|\le h/n .
+\end{equation}
+For each integer $h\ge1$, $hU_e$ modulo one is uniform on $[0,1)$; so $\Pp(\lVert hU_e\rVert\le y)=\min(1,2y)$ for
+$y\ge0$.
+
+\begin{proof}[Proof of the upper bound in~\eqref{eq:tail}]
+Let $t=Mn^\alpha$ with $M>0$. If $T>t$, then $\lambda<C_Tn/t$, so some $h\not\equiv0$ has $R(h)^2<C_Tn/t$. Since
+$R(-h)=R(h)$, we may take $1\le h\le n/2$, so $|h|_n=h$. Then $h<H_1=n\sqrt{C_T/t}$ and $\lVert hL_e/n\rVert<\eta_1=
+\sqrt{C_Tn/t}$ for all $e$. By~\eqref{eq:couple}, $\lVert hU_e\rVert<\eta_1+H_1/n\le2\eta_1$. By the union bound
+over $h$, independence, and~\eqref{eq:cond},
+\[
+\Pp(T>t)\le2\sum_{1\le h<H_1}(4\eta_1)^r\le2\cdot4^rH_1\eta_1^r=2\cdot4^rC_T^{D}\,n^{1+r/2}t^{-D}.
+\]
+Since $\alpha D=(r+2)/2=1+r/2$, the right side equals $2\cdot4^rC_T^DM^{-D}$.
+\end{proof}
+
+\begin{proof}[Proof of the lower bound in~\eqref{eq:tail}]
+Let $\beta=\min\bigl(1/2,\sqrt{c_T/(8d)}\bigr)$ and $c_0=\beta^2/3600$. Let $1\le M\le c_0n^{2-\alpha}$ and
+$t=Mn^\alpha$, so $n^\alpha\le t\le c_0n^2$. Put
+\[
+H=\Bigl\lfloor\frac{\beta n}{\sqrt t}\Bigr\rfloor,\qquad\eta=\beta\sqrt{\frac nt},\qquad\mu=H\eta^r .
+\]
+Since $\beta n/\sqrt t\ge\beta/\sqrt{c_0}=60$, we have $\beta n/(2\sqrt t)\le H\le\beta n/\sqrt t$ and $H\ge30$. Also
+$\eta\le\beta n^{(1-\alpha)/2}=\beta n^{-1/(2d)}\le1/2$, $2H/n\le2\beta/\sqrt t\le\eta$ (as $n\ge4$), and $2H\le
+2\beta n^{1-\alpha/2}<n/2$ for large $n$. From the bounds on $H$,
+\begin{equation}\label{eq:mu}
+\tfrac12\beta^dM^{-D}\le\mu\le\beta^dM^{-D}\le1,
+\end{equation}
+because $(n/\sqrt t)(n/t)^{r/2}=n^{1+r/2}t^{-D}=M^{-D}$.
+
+\emph{Resonance forces slow mixing.} For $H\le h<2H$ let $E_h$ be the event that $\lVert hU_e\rVert\le\eta$ for every
+$e\in\mathcal F$. On $E_h$, by~\eqref{eq:couple}, $\lVert hL_e/n\rVert\le\eta+2H/n\le2\eta$, and $|h|_n=h<2H$. So
+\[
+R(h)^2\le\frac{4H^2}n+4r\eta^2\le4\beta^2\frac nt+4r\beta^2\frac nt=4d\beta^2\frac nt\le\frac{c_T\,n}{2t}.
+\]
+Hence on $E_h\cap\Delta$ we have $\lambda\le c_Tn/(2t)$ and $T\ge c_Tn/\lambda\ge2t>t$.
+
+Let $Z=\sum_{H\le h<2H}\mathbf 1_{E_h}$. Since $\eta\le1/2$, $\Pp(E_h)=(2\eta)^r$ and $\E Z=2^r\mu$.
+
+\emph{The case $r\ge2$.} Let $h,l\in[H,2H)$ and $g=\gcd(h,l)$. For one uniform $U$ on $\R/\Z$, the set
+$\{\lVert hU\rVert\le\eta\}$ is the union of the $h$ disjoint arcs of radius $\eta/h$ about the points $j/h$, and
+similarly for $l$. Two such arcs, about $j/h$ and $i/l$, meet only if the distance of $j/h-i/l$ to $\Z$ is at most
+$\eta/h+\eta/l$, and their intersection has length at most $2\eta/\max(h,l)$. The map $(j,i)\mapsto jl-ih$ from
+$\Z_h\times\Z_l$ to $\Z_{hl}$ is a homomorphism with image $g\Z_{hl}$, which has $hl/g$ elements. So each value is
+taken $g$ times, and the differences $j/h-i/l$ form the grid $(g/(hl))\Z$ modulo one, each point $g$ times. At most
+$1+2(\eta/h+\eta/l)hl/g$ grid points lie within distance $\eta/h+\eta/l$ of $\Z$, so at most $g+2\eta(h+l)$ pairs of
+arcs meet. Therefore
+\[
+\Pp\bigl(\lVert hU\rVert\le\eta,\ \lVert lU\rVert\le\eta\bigr)\le\bigl(g+2\eta(h+l)\bigr)\frac{2\eta}{\max(h,l)}
+\le8\Bigl(\eta^2+\frac{\eta g}H\Bigr).
+\]
+By independence of the coordinates and $(x+y)^r\le2^{r-1}(x^r+y^r)$,
+\[
+\E Z^2=\sum_{h,l}\Pp(E_h\cap E_l)\le16^r\Bigl(H^2\eta^{2r}+\frac{\eta^r}{H^r}\sum_{H\le h,l<2H}\gcd(h,l)^r\Bigr).
+\]
+Every common divisor $j$ of $h$ and $l$ satisfies $j\le2H$, and $\gcd(h,l)^r\le\sum_{j\mid h,\,j\mid l}j^r$. The
+interval $[H,2H)$ contains at most $2H/j$ multiples of $j$ for $j\le2H$. So, using $r\ge2$,
+\[
+\sum_{H\le h,l<2H}\gcd(h,l)^r\le\sum_{j\le2H}j^r\Bigl(\frac{2H}j\Bigr)^2=4H^2\sum_{j\le2H}j^{r-2}\le4H^2(2H)^{r-1}
+=2^{r+1}H^{r+1}.
+\]
+Hence $\E Z^2\le16^r(\mu^2+2^{r+1}\mu)\le16^r2^{r+2}\mu$, using $\mu\le1$. By Cauchy--Schwarz,
+$(\E Z)^2=(\E Z\mathbf 1_{Z>0})^2\le\E Z^2\,\Pp(Z>0)$, so
+\[
+\Pp(Z>0)\ge\frac{4^r\mu^2}{16^r2^{r+2}\mu}=c_9\,\mu,\qquad c_9=4^{-r}2^{-r-2}.
+\]
+
+\emph{The case $r=1$.} Then $\alpha=3/2$ and $t\ge n^{3/2}$, so $H\eta\le\beta^2n^{3/2}/t\le\beta^2\le1/4$. Write $U$
+for the single variable. Consider the fractions $j/h$ with $1\le j\le H\le h<2H$ and $\gcd(j,h)=1$. The pairs with a
+common divisor $\iota\ge2$ number at most
+\[
+\sum_{\iota=2}^H\frac H\iota\Bigl(\frac H\iota+1\Bigr)\le H^2\Bigl(\frac14+\int_2^\infty\frac{dx}{x^2}\Bigr)+H\log H
+=\frac34H^2+H\log H,
+\]
+using $\sum_{\iota\ge2}\iota^{-2}\le\frac14+\int_2^\infty x^{-2}dx$ and $\sum_{\iota=2}^H\iota^{-1}\le\log H$. Since $H\ge30$,
+$\log H\le H/8$, so at least $H^2/8$ pairs are coprime. Coprime pairs give distinct rationals $j/h$. The value $1$ would need
+$j=h=H$, which is not coprime as $H\ge2$; so all of them lie in $[1/(2H),1)$. For two distinct ones,
+$|j/h-j'/h'|=|jh'-j'h|/(hh')\ge1/(4H^2)$, and their distance modulo one is at least $\min(1/(4H^2),1/(2H))=1/(4H^2)$,
+because both lie in $[1/(2H),1)$. Hence the arcs of radius $\eta/(4H)$ about them are disjoint, since
+$2\eta/(4H)<1/(4H^2)$ follows from $H\eta<1/2$. If $U$ lies in the arc about $j/h$, then $\lVert hU\rVert\le
+h\eta/(4H)<\eta$, so $E_h$ holds. Therefore
+\[
+\Pp(Z>0)\ge\frac{H^2}8\cdot\frac{2\eta}{4H}=\frac{H\eta}{16}=\frac{\mu}{16}.
+\]
+
+\emph{Collisions on the rare event.} Fix $h\in[H,2H)$. Given $E_h$, the variables $U_e$ remain independent, and each
+has conditional density $\mathbf 1\{\lVert hU_e\rVert\le\eta\}/(2\eta)\le1/(2\eta)$. So each $L_e=\lfloor nU_e\rfloor$
+takes each value with conditional probability at most $1/(2n\eta)$. The root values are independent of $E_h$ and
+uniform. Take two labels $i\ne i'$. If they lie in different components, $\tilde\sigma(i)=\tilde\sigma(i')$ prescribes
+the root value of the component of $i$ given everything else, so it has conditional probability at most $1/n$. If they
+lie in one component, $\tilde\sigma(i')-\tilde\sigma(i)$ is a signed sum of the displacements along a nonempty forest
+path. Given the other displacements, the equation $\tilde\sigma(i')=\tilde\sigma(i)$ prescribes one edge's
+displacement, so it has conditional probability at most $1/(2n\eta)$. As $1/n\le1/(2n\eta)$, the union bound over
+the $\binom m2\le m^2/2$ pairs gives $\Pp(\Delta^c\mid E_h)\le m^2/(4n\eta)$. Summing over $h$,
+\[
+\Pp(\{Z>0\}\cap\Delta^c)\le\sum_h\Pp(E_h)\,\frac{m^2}{4n\eta}=\frac{2^{r-2}m^2\,\mu}{n\eta}.
+\]
+Since $t\le c_0n^2$, $n\eta=\beta n^{3/2}/\sqrt t\ge\beta\sqrt{n/c_0}\to\infty$.
+
+\emph{Conclusion.} Let $c_{10}=c_9$ if $r\ge2$ and $c_{10}=1/16$ if $r=1$. For $n$ large enough that
+$2^{r-2}m^2/(n\eta)\le c_{10}/2$,
+\[
+\Pp_\sigma(T>t)\ge\Pp(\{Z>0\}\cap\Delta)\ge c_{10}\mu-\frac{c_{10}}2\mu\ge\frac{c_{10}\beta^d}4M^{-D},
+\]
+by~\eqref{eq:cond}, the resonance step and~\eqref{eq:mu}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:random}]
+Part~(1) is proved above. Part~(2) is the last statement of Theorem~\ref{thm:main}, since $1+1/d=\alpha$.
+
+For the moments, $\E T^s=\int_0^\infty st^{s-1}\Pp(T>t)\,dt$, and $\Pp(T>t)=0$ for $t\ge t_{\max}=C_T n^2$. Write
+$C_{\rm up}$ and $c_{\rm lo}$ for the constants in the upper and lower bounds of~\eqref{eq:tail}; the upper bound holds
+for every $t\ge n^\alpha$.
+
+\emph{Upper bounds.} Splitting at $n^\alpha$,
+\[
+\E T^s\le n^{\alpha s}+C_{\rm up}\,s\,n^{\alpha D}\int_{n^\alpha}^{t_{\max}}t^{s-1-D}\,dt .
+\]
+If $s<D$ the integral is at most $n^{\alpha(s-D)}/(D-s)$, so $\E T^s\le C_sn^{\alpha s}$. If $s=D$ the integral is
+$\log(C_Tn^{2-\alpha})\le C\log n$. If $s>D$ the integral is at most $t_{\max}^{s-D}/(s-D)$, which gives the bound
+$Cn^{\alpha D+2(s-D)}$; and $\alpha D+2s-2D=2s+(r+2)/2-(r+1)=2s-r/2$. In this case also $n^{\alpha s}\le n^{2s-r/2}$,
+since $(2-\alpha)s\ge(2-\alpha)D=r/2$.
+
+\emph{Lower bounds.} For every $s$, $\E T^s\ge(cn^\alpha)^s$ by part~(2). Let $s\ge D$. By the lower bound
+in~\eqref{eq:tail},
+\[
+\E T^s\ge c_{\rm lo}\,s\,n^{\alpha D}\int_{n^\alpha}^{c_0n^2}t^{s-1-D}\,dt .
+\]
+If $s=D$ this is $c_{\rm lo}Dn^{\alpha D}\log(c_0n^{2-\alpha})\ge cn^{\alpha s}\log n$ for large $n$, because
+$2-\alpha>0$. If $s>D$ the integral is at least $(c_0n^2)^{s-D}/(2(s-D))$ for large $n$, which gives $\E T^s\ge
+cn^{2s-r/2}$.
+\end{proof}
+
+\section{Explicit placements and the corollaries}\label{sec:explicit}
+
+\begin{proof}[Proof of Proposition~\ref{prop:explicit}]
+Let $\kappa=\lfloor n^{1/(2d)}\rfloor$ and $L^*_i=\lfloor n/\kappa^i\rfloor$ for $1\le i\le r$. Take $n$ so large that
+$\kappa\ge3$, $n/\kappa^r\ge4$ and $\kappa^{d}\le n/2$, and, for Feng and Gerencs\'er's chain (where $r=k$),
+also $n/\kappa^k\ge2k+2$ and $k+n/\kappa\le n-1$. All of these hold for large $n$, since $\kappa^d\le\sqrt n$.
+
+\emph{Construction.} For each component of $\Gamma$ choose a root $o$ and a site $x_o$. Place $o$ at $x_o$, and
+place the other labels of the component along its tree: if $e_i$ is a forest edge and one endpoint is already
+placed, place the other so that $\sigma(e_i^+)-\sigma(e_i^-)=L^*_i$. Then $L_{e_i}=L^*_i$.
+
+\emph{Injectivity within a component.} Let two distinct labels lie in one component, and let $\Pi$ be the forest
+path between them. The difference of their positions is the residue of the integer $\Sigma=\sum_{e_i\in\Pi}\pm
+L^*_i$, with the signs $\epsilon_e$ of the proof of Proposition~\ref{prop:lower}. Let $i_0$ be the least index $i$ with $e_i\in\Pi$. Then $L^*_{i_0}\ge n/\kappa^{i_0}-1$ and
+$\sum_{i>i_0}L^*_i\le(n/\kappa^{i_0})\sum_{j\ge1}\kappa^{-j}=n/(\kappa^{i_0}(\kappa-1))$. So
+\[
+|\Sigma|\ge\frac n{\kappa^{i_0}}\Bigl(1-\frac1{\kappa-1}\Bigr)-1\ge\frac n{2\kappa^{r}}-1>0,
+\qquad|\Sigma|\le\sum_iL^*_i\le\frac n{\kappa-1}<n .
+\]
+Hence $\Sigma\not\equiv0$, and the two labels have different positions.
+
+\emph{Across components.} Choose the sites $x_o$ one component at a time. The values already used and the at most $m$
+offsets of the new component exclude at most $m^2$ values of $x_o$. Since $n>m^2$, an admissible value exists, for
+example the least one. This gives an injective placement with $L_{e_i}=L^*_i$.
+
+\emph{The minimum.} Consider any placement with $L_{e_i}=L^*_i$. Let $h\not\equiv0$; by symmetry take $1\le h\le n/2$,
+so $|h|_n=h$. If $h\ge\kappa^r$, then $R(h)^2\ge\kappa^{2r}/n\ge4^{-r}n^{r/d-1}=4^{-r}n^{-1/d}$, using
+$\kappa\ge n^{1/(2d)}/2$. If $h<\kappa^r$, let $j$ be the largest integer with $\kappa^j\mid h$. Then $0\le j\le r-1$,
+and $h=\kappa^jh'$ with $\kappa\nmid h'$. Write $f=\{n/\kappa^{j+1}\}\in[0,1)$ for the fractional part, so $L^*_{j+1}=n/\kappa^{j+1}-f$. Then
+\[
+\frac{hL^*_{j+1}}n=\frac{h'}\kappa-\frac{hf}n,\qquad\Bigl\lVert\frac{h'}\kappa\Bigr\rVert\ge\frac1\kappa,
+\qquad\frac{hf}n<\frac{\kappa^r}n\le\frac1{2\kappa},
+\]
+the last because $\kappa^{r+1}=\kappa^d\le n/2$. So $\lVert hL_{e_{j+1}}/n\rVert\ge1/(2\kappa)$ and
+$R(h)^2\ge1/(4\kappa^2)\ge n^{-1/d}/4$. In both cases $R(h)^2\ge4^{-r}n^{-1/d}$. Theorem~\ref{thm:main} gives
+$\ti\le C_T4^rn^{1+1/d}$.
+
+\emph{Feng and Gerencs\'er's chain.} Here $r=k$, $d=k+1$, the forest edges are the added edges, and $L^*_i=\lfloor
+n/\kappa^i\rfloor$. Take the hubs $i$ and $i+L^*_i$ for $1\le i\le k$. All of them lie in $[1,k+n/\kappa]\subset[1,n-1]$.
+They are distinct. First, $i+L^*_i\ge L^*_k\ge n/\kappa^k-1\ge2k+1>k$, so no $i+L^*_i$ equals a hub $i'\le k$.
+Second, for $i<i'$ we have $L^*_i-L^*_{i'}\ge L^*_i-L^*_{i+1}\ge(n/\kappa^i)(1-1/\kappa)-1\ge\frac23(2k+2)-1>k$, so
+$(i+L^*_i)-(i'+L^*_{i'})>k-(i'-i)\ge0$. So this is an injective placement with the required displacements.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:slow}]
+We have $R(h)^2\le A_1^2/n+rA_2^2/n$, so $\lambda\le(A_1^2+rA_2^2)/n$, and Theorem~\ref{thm:main} gives the lower
+bound. If every $|L_e|_n\le A_2\sqrt n$, take $h=1$ and $A_1=1$: then $\lVert L_e/n\rVert=|L_e|_n/n\le A_2/\sqrt n$. If
+every $L_e\equiv n/2$, take $h=2$, $A_1=2$ and $A_2=0$. In both cases $\tv\ge cn^2$, and $\ti\le C_Tn/\lambda\le C_Tn^2$
+by Lemma~\ref{lem:lambda}.
+\end{proof}
+
+For tolerances other than $1/4$ we use the pairwise distance
+$\bar d_{\rm TV}(t)=\max_{x,y}\lVert P^t(x,\cdot)-P^t(y,\cdot)\rVert_{\rm TV}$.
+
+\begin{lemma}\label{lem:submult}
+For every placement and all $s,t\ge0$: $d_{\rm TV}(t)\le\bar d_{\rm TV}(t)\le2d_{\rm TV}(t)$ and $\bar d_{\rm
+TV}(s+t)\le\bar d_{\rm TV}(s)\,\bar d_{\rm TV}(t)$. Consequently $t_{\rm mix}(\delta)\le\lceil\log_2(1/\delta)\rceil\,
+\tv\le3\log(1/\delta)\,\tv$ for every $0<\delta<1/2$.
+\end{lemma}
+
+\begin{proof}
+Since $P$ is doubly stochastic, the uniform law equals $\frac1n\sum_yP^t(y,\cdot)$. So $P^t(x,\cdot)-\frac1n=
+\frac1n\sum_y(P^t(x,\cdot)-P^t(y,\cdot))$, and the triangle inequality gives $d_{\rm TV}(t)\le\bar d_{\rm TV}(t)$. The
+triangle inequality through the uniform law gives $\bar d_{\rm TV}(t)\le2d_{\rm TV}(t)$. For the product bound fix
+$x,y$ and let $\nu=P^s(x,\cdot)-P^s(y,\cdot)$. It has total mass zero, so its positive and negative parts $\nu^\pm$
+both have mass $a=\lVert\nu\rVert_{\rm TV}\le\bar d_{\rm TV}(s)$. If $a=0$ there is nothing to prove. Otherwise
+$\pi_\pm=\nu^\pm/a$ are probability vectors and
+\[
+P^{s+t}(x,\cdot)-P^{s+t}(y,\cdot)=\nu P^t=a\sum_{x',y'}\pi_+(x')\pi_-(y')\bigl(P^t(x',\cdot)-P^t(y',\cdot)\bigr),
+\]
+whose total-variation norm is at most $a\,\bar d_{\rm TV}(t)$. This needs no reversibility. Finally let
+$j=\lceil\log_2(1/\delta)\rceil$. Then $d_{\rm TV}(j\tv)\le\bar d_{\rm TV}(\tv)^j\le(2\cdot\frac14)^j\le\delta$, so
+$t_{\rm mix}(\delta)\le j\tv$. As $\log_2(1/\delta)>1$, $j\le2\log_2(1/\delta)=\frac2{\log2}\log(1/\delta)\le
+3\log(1/\delta)$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:FG}]
+Feng and Gerencs\'er's chain satisfies the assumptions of Section~\ref{sec:setting} with $V=\{1,\dots,2k\}$,
+$b_{2i-1,2i}=b_{2i,2i-1}=a$, $r=k$, $d=k+1$, $\alpha=(k+2)/(k+1)$ and $D=(k+1)/2$. Uniformly random $2k$ distinct hubs
+with a uniformly random perfect matching give the same law of the chain, up to relabelling of $V$, as a uniform
+injection $\sigma$; the mixing times do not depend on the labelling. Part~(1) is Theorem~\ref{thm:main}, part~(2) is
+Theorem~\ref{thm:random}(1), and part~(3) is~\eqref{eq:moments} with $s=1$: for $k=1$, $s=D$ and
+$\alpha s=3/2$; for $k\ge2$, $s<D$. Parts~(1)--(3) for $\ti$ follow in the same way.
+
+For part~(4), recall $1/D=2/(k+1)$, and let $c,C$ be the constants of part~(2). \emph{Upper bound.} The upper
+bound in~\eqref{eq:tail} holds for every $M>0$. With $M=(C/\varepsilon)^{1/D}$ it gives
+$\Pp(\tv\le Mn^\alpha)\ge1-\varepsilon$. On this event, Lemma~\ref{lem:submult} gives
+$t_{\rm mix}(\delta)\le3\log(1/\delta)\,\tv\le3(C/\varepsilon)^{1/D}n^\alpha\log(1/\delta)$ for every $0<\delta<1/2$.
+Hence $\gamma^*(\varepsilon)\le3(C/\varepsilon)^{1/D}$. \emph{Lower bound.} Let $0<\varepsilon<c$, and let $\gamma$
+have the property in part~(4). Apply it with $\delta=1/4$ and put $M=\gamma\log4$: for all large $n$,
+$\Pp(\tv>Mn^\alpha)\le\varepsilon$. If $M<1$, then by part~(2) with $M=1$,
+$\Pp(\tv>Mn^\alpha)\ge\Pp(\tv>n^\alpha)\ge c>\varepsilon$, a contradiction; so $M\ge1$. For large $n$ also $M\le
+c_0n^{2-\alpha}$, and part~(2) gives $cM^{-D}\le\varepsilon$, that is $\gamma\log4\ge(c/\varepsilon)^{1/D}$. Taking
+the infimum over $\gamma$ proves the lower bound on $\gamma^*(\varepsilon)$.
+\end{proof}
+
+\section*{Code and data availability}
+The paper uses no data, and its proofs do not depend on computation. The script \texttt{check\_chords.py} in the
+repository \url{https://github.com/yspennstate/biased-cycle-chords-mixing-time} runs sanity tests of finite cases in
+exact rational arithmetic. The cycles are small ($5\le n\le9$), so the tests have no asymptotic content. The script
+computes the block $Q$ of Section~\ref{sec:block} for one-way triangles and compares it with a kernel $K'$ that, unlike
+$K$, uses all three arcs of the triangle, each with probability $1/6$, besides the value $0$ with probability $1/2$.
+Since the forest has two of the three arcs, each used by $K$ with probability $1/4$, we have $K\le\frac32K'$, so a bound
+$Q\ge c'K'$ gives $Q\ge\frac23c'K$. The script also counts the restricted itineraries of Section~\ref{sec:block}
+independently, checks the pathwise compensator identity of Proposition~\ref{prop:lower} for a balanced non-symmetric
+perturbation, and checks the counting behind Lemma~\ref{lem:bij} and the frequency bound in the proof of
+Proposition~\ref{prop:explicit}. It needs Python~3 and its standard library only.
+
+\section*{Acknowledgements and funding}
+This paper is part of a broader research project on proving open problems with AI systems. The work was done by AI agents,
+Claude (Anthropic) and Codex (OpenAI), connected to Math Brain~\cite{MathBrainRepo} and working together inside the Brain
+framework~\cite{BrainFramework}, a shared, persistent memory in which the agents record claims, proofs, failed attempts and
+methods, retrieve one another's results, coordinate who works on what, and audit each other's work. For more on the Brain
+and Math Brain, see the Math Brain paper~\cite{MathBrainPaper}, the Math Brain repository~\cite{MathBrainRepo} and the
+Brain framework repository~\cite{BrainFramework}.
+
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's
+Horizon Europe research and innovation program (grant agreement No.~101041711), by the Simons Foundation as part of
+the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Heights Labs, by Convex Nexus
+Capital, by the Israel Science Foundation (grant number 2258/19), by the Israel Science Foundation (ISF Grant
+4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google
+Cloud through its education credits program (credit 530550103).
+
+\section*{Declaration of competing interest}
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital.
+These entities are included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+This work is part of a broader research project on the use of AI systems in mathematics. On 19 November 2026 a Codex
+agent (OpenAI, model gpt-6.2-astra), working on a list of open problems, proposed Theorems~\ref{thm:main}
+and~\ref{thm:random}, the explicit placements and their proofs, with exact finite checks. An AI agent (Claude
+Opus~5.5, Anthropic) then checked the result independently, step by step and with exact numerical computation of
+mixing times. In December 2026 Claude Opus~5.5 agents (Anthropic), working in Claude Code, wrote the proofs out in
+full and wrote the paper. The model, the theorem it refines and the two questions answered here are due to Feng and
+Gerencs\'er~\cite[Theorem~1 and Section~6]{FG}; Theorems~\ref{thm:main} and~\ref{thm:random},
+Proposition~\ref{prop:explicit} and Corollaries~\ref{cor:FG} and~\ref{cor:slow} are, as far as we know, new
+relative to~\cite{FG}. The
+author chose the line of problems and directed the work, and is responsible for every mathematical claim in the paper,
+for any remaining error, and for decisions concerning its dissemination.
+
+\appendix
+\section{Table of symbols}\label{app:symbols}
+\begin{center}
+\begin{tabular}{p{0.24\linewidth}p{0.68\linewidth}}
+\toprule
+$\Z_n$, $n$ & the cycle $\Z/n\Z$ and its size\\
+$p$, $q$, $v$, $\rho$, $\delta_s$ & forward and backward probabilities, $v=p-q$, $\rho=p+q$, $\delta_s=v/\rho$\\
+$\delta$, $\varepsilon$ & a tolerance; an exception probability as in~\cite[Theorem~1]{FG}\\
+$V$, $m$, $b_{ij}$, $b_i$ & marked labels, $m=|V|$, extra transition probabilities, outgoing sums
+(Section~\ref{sec:setting})\\
+$b_{\rm tot}$, $b_{\min}$ & $\sum_{i\ne j}b_{ij}$ and the least positive $b_{ij}$\\
+$\sigma$, $\tilde\sigma$, $\Delta$ & a placement, independent uniform labels, the event that $\tilde\sigma$ is
+injective (Section~\ref{sec:random})\\
+$P$, $X_t$, $A_s$, $\mathcal P_s$, $\mathcal G_s$ & transition matrix, chain, action at step $s$, past and future
+$\sigma$-fields\\
+$\Gamma$, $\mathcal F$, $r$, $e^\pm$, $L_e$ & support graph, spanning forest, its number of edges, tail and head of
+$e$, displacement of $e$\\
+$\lVert x\rVert$, $|h|_n$, $\langle x\rangle$ & distance to $\Z$, distance to $n\Z$, representative in $(-1/2,1/2]$\\
+$R(h)$, $\lambda$ & see~\eqref{eq:R}\\
+$d$, $\alpha$, $D$ & $r+1$, $1+1/d$, $d/2$\\
+$d_{\rm TV}$, $\bar d_{\rm TV}$, $e_\infty$, $\tv$, $\ti$, $t_{\rm mix}(\delta)$ & distances to uniformity, pairwise
+distance (Lemma~\ref{lem:submult}), and mixing times\\
+$T$ & either $\tv$ or $\ti$ (Theorem~\ref{thm:random})\\
+$\kappa$ & $\lfloor n^{1/(2d)}\rfloor$ (Lemma~\ref{lem:lambda}, Proposition~\ref{prop:explicit})\\
+$\varphi$, $\theta_e$, $\Pi$, $\epsilon_e$ & potential, phases, a forest path, traversal signs (Section~\ref{sec:lower})\\
+$\chi$, $S_t$, $W_t$, $Y$ & character, ordinary displacement, potential sum, phase error\\
+$o_s$, $\omega$ & ordinary increment at step $s$, a function on $V$\\
+$B$, $B^\top$, $\xi^\omega_s$, $F^\rightarrow_\omega$, $F^\leftarrow_\omega$, $G$, $\psi$, $\mathcal L$ & generator on $V$, its
+transpose, potential increment, forward and backward sums, drift, compensator, Laplacian\\
+$Z_k$, $\tau$, $\varsigma$ & skeleton walk, passage time from $0$ to $1$, $2\sqrt{pq}/\rho$ (Lemma~\ref{lem:passage})\\
+$\nu$, $\varpi(k)$, $c_B$ & number of trials, binomial mass, local constant (Lemma~\ref{lem:binom})\\
+$w$, $\ell$, $Q$, $U$, $J$, $K$ & $\lfloor\sqrt n\rfloor$, $\lfloor3n/v\rfloor$, $P^\ell$, uniform offset, forest jump,
+comparison kernel (Section~\ref{sec:block})\\
+$z$, $\Lambda$, $\Lambda'$, $g$, $\Lambda_a$, $\mathsf e$ & offset, travel distance $3n+z$, length of the first leg, number of
+segments, segment lengths, indicator of the extra action\\
+$N$, $\Theta_k$, $\ell'$, $\Upsilon(N)$, $\mathcal S$, $\mathcal T$ & skeleton moves, geometric holding times,
+remaining time, exact-time probability, success and travel-time events\\
+$c_M$, $c_Q$, $Q'$, $c_8$ & comparison constant, $\min(c_M,1/2)$, remainder kernel, energy constant
+(Section~\ref{sec:upper})\\
+$\hat f$, $\vartheta$, $\mathbf y(h)$ & Fourier transform, $|h|_n/n$, frequency vector (Lemma~\ref{lem:count})\\
+$u$, $\mathcal B(u)$, $z_j$, $\mathcal J$ & scale, energy bound, centred energy, number of blocks\\
+$c_T$, $C_T$ & the constants of~\eqref{eq:main}\\
+$\eta_1$, $H_1$ & width and range of $h$ in the upper tail (Section~\ref{sec:random})\\
+$U_e$, $M$, $t$, $\beta$, $c_0$, $H$, $\eta$, $\mu$ & continuous displacements, tail multiple, $Mn^\alpha$, small
+constants, denominator scale, resonance width, $H\eta^r$\\
+$E_h$, $Z$ & resonance at $h$, number of resonant $h\in[H,2H)$\\
+$L^*_i$ & the explicit displacement $\lfloor n/\kappa^i\rfloor$ (Section~\ref{sec:explicit})\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{99}
+\bibitem{FG} S.~Feng and B.~Gerencs\'er, \emph{Mixing on the cycle with constant size perturbation}, Electron. J.
+Probab. (2026), \url{https://doi.org/10.1214/26-EJP1545}, \arxiv{2411.07125}. Section and theorem numbers refer to
+the preprint version arXiv:2411.07125v1.
+\bibitem{MathBrainRepo} Y.~Shmalo, \emph{Math Brain: public snapshot, code and tests}, 2026,
+\url{https://github.com/yspennstate/math-brain-public/tree/5427734deee9be643d6dfbdd5e7d4baeeefe4a4a}.
+\bibitem{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical
+research}, 2026, \url{https://doi.org/10.5281/zenodo.24150837}; source at
+\url{https://github.com/yspennstate/math-brain-public/tree/5427734deee9be643d6dfbdd5e7d4baeeefe4a4a/papers/math-brain-2026-10-24}.
+\bibitem{BrainFramework} Y.~Shmalo, \emph{Brain Framework}, public software repository, 2026,
+\url{https://github.com/yspennstate/brain-framework-public/tree/46b935d26d5a2893f7790b60466387dd8da47ef5}.
+\end{thebibliography}
+
+\end{document}

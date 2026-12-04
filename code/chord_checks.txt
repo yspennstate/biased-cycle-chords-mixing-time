@@ -1,0 +1,4 @@
+directed triangle environments 320, block entries 19428, independent restricted itinerary counts 432
+smallest measured block / comparison entry 25107849142868261553721254421875/40564819207303340847894502572032 (~0.618956)
+asymmetric compensator identities on marked paths 5373
+forest injection counts 271, mixed-radix frequency checks 232
