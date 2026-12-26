@@ -18,7 +18,7 @@ paper also gives explicit placements that mix in time of order n^((k+2)/(k+1)).
 
 ## Files
 
-- `main.tex`, `main.pdf`: the paper.
+- `main.tex`, [`main.pdf`](main.pdf): the paper.
 - `code/check_chords.py`: sanity tests of finite cases in exact rational arithmetic, with its output in
   `code/chord_checks.txt`; see `code/README.md`. Python 3 standard library only.
 
